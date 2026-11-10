@@ -1,72 +1,58 @@
-
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home/Home";
-
-function Placeholder({ title }) {
-  return (
-    <section className="container page-section">
-      <h1>{title}</h1>
-      <p>This page is ready for your LaptopHub implementation.</p>
-    </section>
-  );
-}
+import Products from "./pages/Products/Products";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<MainLayout />}>
-          <Route path="/" element={<Home />} />
-
-          <Route
-            path="/products"
-            element={<Placeholder title="Shop Laptops" />}
-          />
-          <Route
-            path="/products/:id"
-            element={<Placeholder title="Product Details" />}
-          />
-          <Route
-            path="/compare"
-            element={<Placeholder title="Compare Laptops" />}
-          />
-          <Route
-            path="/wishlist"
-            element={<Placeholder title="My Wishlist" />}
-          />
-          <Route
-            path="/cart"
-            element={<Placeholder title="Shopping Cart" />}
-          />
-          <Route
-            path="/orders"
-            element={<Placeholder title="My Orders" />}
-          />
-          <Route
-            path="/about"
-            element={<Placeholder title="About LaptopHub" />}
-          />
-          <Route
-            path="/contact"
-            element={<Placeholder title="Contact Us" />}
-          />
-          <Route
-            path="/login"
-            element={<Placeholder title="Login" />}
-          />
-          <Route
-            path="/register"
-            element={<Placeholder title="Create Account" />}
-          />
-        </Route>
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/products" element={<Products />} />
 
         <Route
-          path="*"
-          element={<Placeholder title="Page Not Found" />}
+          path="/products/:id"
+          element={
+            <div className="container py-5">
+              <h2>Product Details</h2>
+              <p>Product details page will be developed in the next task.</p>
+            </div>
+          }
         />
-      </Routes>
-    </BrowserRouter>
+
+        <Route
+          path="/cart"
+          element={
+            <div className="container py-5">
+              <h2>Your Cart</h2>
+              <p>Cart page will be developed in the next task.</p>
+            </div>
+          }
+        />
+
+        <Route
+          path="/wishlist"
+          element={
+            <div className="container py-5">
+              <h2>Your Wishlist</h2>
+              <p>Wishlist page will be developed in the next task.</p>
+            </div>
+          }
+        />
+
+        <Route
+          path="/compare"
+          element={
+            <div className="container py-5">
+              <h2>Compare Laptops</h2>
+              <p>Compare page will be developed in the next task.</p>
+            </div>
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
 

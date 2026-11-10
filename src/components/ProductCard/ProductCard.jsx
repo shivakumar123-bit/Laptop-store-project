@@ -1,55 +1,63 @@
 import { Link } from "react-router-dom";
+import { useStore } from "../../context/StoreContext";
+import "./ProductCard.css";
 
 function ProductCard({ product }) {
-  return (
-    <div className="card h-100">
+  const { addToCart, toggleWishlist, isWishlisted } = useStore();
 
-      <div
-        className="bg-light d-flex align-items-center justify-content-center"
-        style={{ height: "200px" }}
-      >
-        <span className="text-secondary">
-          Product Image
-        </span>
+  const discount = Math.round(
+    ((product.oldPrice - product.price) / product.oldPrice) * 100
+  );
+
+  const wished = isWishlisted(product.id);
+
+  return (
+    <article className="product-card">
+      <div className="product-image">
+        <span className="product-badge">{product.badge}</span>
+
+        <button
+          className={`wishlist-btn ${wished ? "wish-active" : ""}`}
+          onClick={() => toggleWishlist(product)}
+          aria-label="Toggle wishlist"
+        >
+          <i className={wished ? "bi bi-heart-fill" : "bi bi-heart"}></i>
+        </button>
+
+        <Link to={`/products/${product.id}`}>
+          <img src={product.image} alt={product.name} loading="lazy" />
+        </Link>
       </div>
 
-      <div className="card-body">
+      <div className="product-info">
+        <small className="product-brand">{product.brand}</small>
 
-        <h5 className="card-title">
-          {product?.name || "ASUS TUF Gaming F15"}
-        </h5>
+        <h3>
+          <Link to={`/products/${product.id}`}>{product.name}</Link>
+        </h3>
 
-        <p className="text-secondary mb-2">
-          ★★★★★ 4.5
-        </p>
+        <p className="product-specs">{product.specs}</p>
 
-        <h5>
-          ₹{product?.price || "74,999"}
-        </h5>
-
-        <div className="d-flex gap-2 mt-3">
-
-          <button className="btn btn-primary">
-            <i className="bi bi-cart"></i>
-            Add to Cart
-          </button>
-
-          <button className="btn btn-outline-secondary">
-            <i className="bi bi-heart"></i>
-          </button>
-
+        <div className="product-rating">
+          <i className="bi bi-star-fill"></i>
+          <strong>{product.rating}</strong>
+          <small>({product.reviews} reviews)</small>
         </div>
 
-        <Link
-          to={`/products/${product?.id || 1}`}
-          className="btn btn-link px-0 mt-2"
+        <div className="product-pricing">
+          <strong>₹{product.price.toLocaleString("en-IN")}</strong>
+          <del>₹{product.oldPrice.toLocaleString("en-IN")}</del>
+          <span>{discount}% OFF</span>
+        </div>
+
+        <button
+          className="add-cart-btn"
+          onClick={() => addToCart(product)}
         >
-          View Details
-        </Link>
-
+          <i className="bi bi-cart-plus"></i> Add to Cart
+        </button>
       </div>
-
-    </div>
+    </article>
   );
 }
 

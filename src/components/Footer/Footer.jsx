@@ -1,41 +1,52 @@
-
 import { Link } from "react-router-dom";
 import "./Footer.css";
 
 function Footer() {
   return (
     <footer className="site-footer">
-      <div className="container footer-grid">
-        <div className="footer-brand">
-          <Link to="/" className="brand">
-            <span className="brand__icon">💻</span>
-            LaptopHub
+      <div className="container footer-content">
+        <div className="footer-about">
+          <Link to="/" className="footer-logo">
+            <i className="bi bi-laptop"></i> LaptopHub
           </Link>
           <p>
-            Find the right laptop for work, study, gaming, and everyday use.
+            Find the right laptop for your work, studies, creativity and
+            gaming. Explore leading brands at LaptopHub.
           </p>
+          <div className="footer-socials">
+            <a href="https://www.instagram.com/" aria-label="Instagram">
+              <i className="bi bi-instagram"></i>
+            </a>
+            <a href="https://www.facebook.com/" aria-label="Facebook">
+              <i className="bi bi-facebook"></i>
+            </a>
+            <a href="https://www.linkedin.com/" aria-label="LinkedIn">
+              <i className="bi bi-linkedin"></i>
+            </a>
+          </div>
         </div>
 
-        <div>
-          <h3>Quick Links</h3>
+        <div className="footer-column">
+          <h4>Quick Links</h4>
           <Link to="/">Home</Link>
-          <Link to="/products">Shop Laptops</Link>
+          <Link to="/products">All Laptops</Link>
           <Link to="/compare">Compare</Link>
           <Link to="/wishlist">Wishlist</Link>
         </div>
 
-        <div>
-          <h3>Customer Service</h3>
-          <Link to="/about">About Us</Link>
-          <Link to="/contact">Contact</Link>
-          <Link to="/orders">My Orders</Link>
+        <div className="footer-column">
+          <h4>Categories</h4>
+          <Link to="/products?category=Gaming">Gaming Laptops</Link>
+          <Link to="/products?category=Student">Student Laptops</Link>
+          <Link to="/products?category=Business">Business Laptops</Link>
+          <Link to="/products?category=MacBook">MacBooks</Link>
         </div>
 
-        <div>
-          <h3>Account</h3>
-          <Link to="/login">Login</Link>
-          <Link to="/register">Create Account</Link>
-          <Link to="/cart">Shopping Cart</Link>
+        <div className="footer-column">
+          <h4>Contact</h4>
+          <p><i className="bi bi-envelope"></i> support@laptophub.com</p>
+          <p><i className="bi bi-telephone"></i> +91 98765 43210</p>
+          <p><i className="bi bi-geo-alt"></i> Hyderabad, India</p>
         </div>
       </div>
 

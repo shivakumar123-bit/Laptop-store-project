@@ -1,15 +1,12 @@
-
 import "./Loader.css";
 
-function Loader({ message = "Loading...", fullPage = false }) {
+function Loader() {
   return (
-    <div
-      className={`app-loader ${fullPage ? "app-loader--full-page" : ""}`}
-      role="status"
-      aria-live="polite"
-    >
-      <span className="app-loader__spinner" aria-hidden="true"></span>
-      <span>{message}</span>
+    <div className="loader-container">
+      <div className="spinner-border text-primary" role="status">
+        <span className="visually-hidden">Loading...</span>
+      </div>
+      <p>Loading laptops...</p>
     </div>
   );
 }

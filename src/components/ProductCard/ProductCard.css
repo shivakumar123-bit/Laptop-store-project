@@ -1,0 +1,141 @@
+.product-card {
+  height: 100%;
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 13px;
+  overflow: hidden;
+  transition: 0.25s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(16, 28, 58, 0.1);
+}
+
+.product-image {
+  height: 210px;
+  padding: 20px;
+  position: relative;
+  background: #f4f7fc;
+}
+
+.product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  background: #155eef;
+  color: #fff;
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 5px;
+}
+
+.wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: #6b7280;
+}
+
+.wishlist-btn.wish-active {
+  color: #e63946;
+}
+
+.product-info {
+  padding: 16px;
+}
+
+.product-brand {
+  color: #777;
+  font-size: 12px;
+}
+
+.product-info h3 {
+  margin: 6px 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.product-info h3 a {
+  color: #101c3a;
+  text-decoration: none;
+}
+
+.product-specs {
+  color: #777;
+  font-size: 12px;
+  min-height: 18px;
+}
+
+.product-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.product-rating i {
+  color: #f5a623;
+}
+
+.product-rating small {
+  color: #777;
+}
+
+.product-pricing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.product-pricing strong {
+  color: #101c3a;
+  font-size: 18px;
+}
+
+.product-pricing del {
+  color: #999;
+  font-size: 12px;
+}
+
+.product-pricing span {
+  color: #16834a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.add-cart-btn {
+  width: 100%;
+  padding: 10px;
+  background: #155eef;
+  color: #fff;
+  border: 0;
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+.add-cart-btn:hover {
+  background: #1047bd;
+}
+
+@media (max-width: 480px) {
+  .product-image {
+    height: 190px;
+  }
+}

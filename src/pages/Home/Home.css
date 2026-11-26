@@ -302,10 +302,10 @@
   font-weight: 700;
 }
 
-/* Product grids */
+/* Product grids: responsive columns for desktop, tablet, and mobile */
 .home-product-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 
@@ -693,5 +693,12 @@
 
   .flash-timer div {
     gap: 5px;
+  }
+}
+
+/* Desktop: four products per row (1200px and wider) */
+@media (min-width: 1200px) {
+  .home-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

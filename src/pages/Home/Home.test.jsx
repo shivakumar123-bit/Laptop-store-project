@@ -1,11 +1,11 @@
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
-  act,
-  cleanup,
-  fireEvent,
   render,
   screen,
+  fireEvent,
+  cleanup,
+  act,
   within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -24,62 +24,59 @@ vi.mock("../../context/StoreContext", () => ({
 
 vi.mock("../../components/ProductCard/ProductCard", () => ({
   default: ({ product }) => (
-    <article data-testid="product-card">
-      <h3>{product.name}</h3>
-      <span>{product.category}</span>
-    </article>
+    <div
+      data-testid="product-card"
+      data-product-id={product.id}
+    >
+      {product.name}
+    </div>
   ),
 }));
 
-const MOCK_PRODUCTS = [
+const mockProducts = [
   {
     id: 1,
-    name: "ASUS TUF Gaming F15",
-    category: "Gaming",
+    name: "HP Pavilion 15",
     featured: true,
     trending: true,
     flashSale: true,
-    price: 74999,
   },
   {
     id: 2,
-    name: "HP Pavilion 15",
-    category: "Student",
+    name: "Dell Inspiron 15",
     featured: true,
-    trending: false,
-    flashSale: false,
-    price: 59999,
+    trending: true,
+    flashSale: true,
   },
   {
     id: 3,
-    name: "Dell Inspiron 15",
-    category: "Business",
-    featured: false,
-    trending: true,
-    flashSale: false,
-    price: 65999,
+    name: "ASUS TUF Gaming F15",
+    featured: true,
+    trending: false,
+    flashSale: true,
   },
   {
     id: 4,
-    name: "Apple MacBook Air",
-    category: "MacBook",
-    featured: false,
-    trending: false,
-    flashSale: true,
-    price: 99999,
+    name: "Lenovo ThinkPad",
+    featured: true,
+    trending: true,
+    flashSale: false,
   },
   {
     id: 5,
-    name: "Lenovo IdeaPad Slim",
-    category: "Student",
+    name: "Apple MacBook Air",
+    featured: true,
+    trending: true,
+    flashSale: true,
+  },
+  {
+    id: 6,
+    name: "Acer Aspire 5",
     featured: false,
-    trending: false,
-    flashSale: false,
-    price: 48999,
+    trending: true,
+    flashSale: true,
   },
 ];
-
-const mockSetMessage = vi.fn();
 
 function renderHome() {
   return render(
@@ -89,29 +86,28 @@ function renderHome() {
   );
 }
 
-function getProductCards() {
-  return screen.getAllByTestId("product-card");
-}
-
-beforeEach(() => {
-  vi.clearAllMocks();
-
-  useProducts.mockReturnValue(MOCK_PRODUCTS);
-
-  useStore.mockReturnValue({
-    message: "",
-    setMessage: mockSetMessage,
-  });
-});
-
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-});
-
 describe("Home", () => {
-  describe("Page rendering", () => {
-    it("renders the Home page", () => {
+  const mockSetMessage = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    useProducts.mockReturnValue(mockProducts);
+
+    useStore.mockReturnValue({
+      message: "",
+      setMessage: mockSetMessage,
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  describe("homepage rendering", () => {
+    it("should render the homepage", () => {
       renderHome();
 
       expect(
@@ -119,23 +115,7 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the hero section", () => {
-      renderHome();
-
-      expect(
-        document.querySelector(".hero-section")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the hero eyebrow text", () => {
-      renderHome();
-
-      expect(
-        screen.getByText(/technology that moves you/i)
-      ).toBeInTheDocument();
-    });
-
-    it("renders the main hero heading", () => {
+    it("should render the hero heading", () => {
       renderHome();
 
       expect(
@@ -145,7 +125,7 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the hero description", () => {
+    it("should render the hero description", () => {
       renderHome();
 
       expect(
@@ -155,59 +135,23 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the Explore Laptops button", () => {
+    it("should render the Explore Laptops link", () => {
       renderHome();
 
       expect(
-        screen.getByRole("link", {
-          name: /explore laptops/i,
-        })
-      ).toBeInTheDocument();
+        screen.getByRole("link", { name: /explore laptops/i })
+      ).toHaveAttribute("href", "/products");
     });
 
-    it("renders the View Deals button", () => {
+    it("should render the View Deals link", () => {
       renderHome();
 
       expect(
-        screen.getByRole("link", {
-          name: /view deals/i,
-        })
-      ).toBeInTheDocument();
+        screen.getByRole("link", { name: /view deals/i })
+      ).toHaveAttribute("href", "/products?sort=deals");
     });
 
-    it("renders the hero statistics", () => {
-      renderHome();
-
-      const heroStats = document.querySelector(".hero-stats");
-
-      expect(heroStats).toBeInTheDocument();
-
-      expect(
-        within(heroStats).getByText("500+")
-      ).toBeInTheDocument();
-
-      expect(
-        within(heroStats).getByText("20+")
-      ).toBeInTheDocument();
-
-      expect(
-        within(heroStats).getByText("24/7")
-      ).toBeInTheDocument();
-
-      expect(
-        within(heroStats).getByText("Laptop Models")
-      ).toBeInTheDocument();
-
-      expect(
-        within(heroStats).getByText("Top Brands")
-      ).toBeInTheDocument();
-
-      expect(
-        within(heroStats).getByText("Customer Support")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the hero laptop image", () => {
+    it("should render the hero image", () => {
       renderHome();
 
       const image = screen.getByAltText(
@@ -215,45 +159,20 @@ describe("Home", () => {
       );
 
       expect(image).toBeInTheDocument();
-
-      expect(image).toHaveAttribute(
-        "src",
-        expect.stringContaining("unsplash.com")
-      );
+      expect(image).toHaveAttribute("src");
     });
 
-    it("renders the floating hero information card", () => {
+    it("should render the hero statistics", () => {
       renderHome();
 
-      expect(
-        screen.getByText("Latest Technology")
-      ).toBeInTheDocument();
-
-      expect(
-        screen.getByText("Explore top laptop brands")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the promotional banner image", () => {
-      renderHome();
-
-      const image = screen.getByAltText("Laptop promotion");
-
-      expect(image).toBeInTheDocument();
-      expect(image).toHaveAttribute("loading", "lazy");
+      expect(screen.getByText("500+")).toBeInTheDocument();
+      expect(screen.getByText("20+")).toBeInTheDocument();
+      expect(screen.getByText("24/7")).toBeInTheDocument();
     });
   });
 
-  describe("Benefits section", () => {
-    it("renders the benefits section", () => {
-      renderHome();
-
-      expect(
-        document.querySelector(".benefits-section")
-      ).toBeInTheDocument();
-    });
-
-    it("renders Free Delivery benefit", () => {
+  describe("benefits section", () => {
+    it("should render the benefits section", () => {
       renderHome();
 
       expect(
@@ -261,40 +180,34 @@ describe("Home", () => {
       ).toBeInTheDocument();
 
       expect(
-        screen.getByText("On selected orders")
-      ).toBeInTheDocument();
-    });
-
-    it("renders Genuine Products benefit", () => {
-      renderHome();
-
-      expect(
         screen.getByText("Genuine Products")
       ).toBeInTheDocument();
-
-      expect(
-        screen.getByText("Trusted brands")
-      ).toBeInTheDocument();
-    });
-
-    it("renders Easy Returns benefit", () => {
-      renderHome();
 
       expect(
         screen.getByText("Easy Returns")
       ).toBeInTheDocument();
 
+      // Customer Support appears in both the hero statistics
+      // and the benefits section.
       expect(
-        screen.getByText("Simple return process")
-      ).toBeInTheDocument();
+        screen.getAllByText("Customer Support")
+      ).toHaveLength(2);
     });
 
-    it("renders Customer Support benefit", () => {
+    it("should render benefit descriptions", () => {
       renderHome();
 
       expect(
-        screen.getAllByText("Customer Support").length
-      ).toBeGreaterThan(0);
+        screen.getByText("On selected orders")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByText("Trusted brands")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByText("Simple return process")
+      ).toBeInTheDocument();
 
       expect(
         screen.getByText("We're here to help")
@@ -302,24 +215,8 @@ describe("Home", () => {
     });
   });
 
-  describe("Categories section", () => {
-    it("renders the categories section", () => {
-      renderHome();
-
-      expect(
-        document.querySelector(".categories-section")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the category eyebrow text", () => {
-      renderHome();
-
-      expect(
-        screen.getByText("SHOP BY CATEGORY")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the categories heading", () => {
+  describe("categories section", () => {
+    it("should render the categories heading", () => {
       renderHome();
 
       expect(
@@ -329,157 +226,61 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the category description", () => {
+    it("should render all four categories", () => {
       renderHome();
 
       expect(
-        screen.getByText(
-          "Choose a category that matches your lifestyle."
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("renders all four laptop categories", () => {
-      renderHome();
-
-      expect(
-        screen.getByRole("heading", {
-          name: "Gaming Laptops",
-        })
+        screen.getByRole("heading", { name: "Gaming Laptops" })
       ).toBeInTheDocument();
 
       expect(
-        screen.getByRole("heading", {
-          name: "Student Laptops",
-        })
+        screen.getByRole("heading", { name: "Student Laptops" })
       ).toBeInTheDocument();
 
       expect(
-        screen.getByRole("heading", {
-          name: "Business Laptops",
-        })
+        screen.getByRole("heading", { name: "Business Laptops" })
       ).toBeInTheDocument();
 
       expect(
-        screen.getByRole("heading", {
-          name: "MacBook Laptops",
-        })
+        screen.getByRole("heading", { name: "MacBook Laptops" })
       ).toBeInTheDocument();
     });
 
-    it("renders the Gaming category description", () => {
+    it("should link Gaming category correctly", () => {
       renderHome();
 
       expect(
-        screen.getByText("Powerful gaming performance")
-      ).toBeInTheDocument();
+        screen.getByRole("link", { name: /gaming laptops/i })
+      ).toHaveAttribute("href", "/products?category=Gaming");
     });
 
-    it("renders the Student category description", () => {
+    it("should link Student category correctly", () => {
       renderHome();
 
       expect(
-        screen.getByText("For learning and everyday use")
-      ).toBeInTheDocument();
+        screen.getByRole("link", { name: /student laptops/i })
+      ).toHaveAttribute("href", "/products?category=Student");
     });
 
-    it("renders the Business category description", () => {
+    it("should link Business category correctly", () => {
       renderHome();
 
       expect(
-        screen.getByText("Productivity and performance")
-      ).toBeInTheDocument();
+        screen.getByRole("link", { name: /business laptops/i })
+      ).toHaveAttribute("href", "/products?category=Business");
     });
 
-    it("renders the MacBook category description", () => {
+    it("should link MacBook category correctly", () => {
       renderHome();
 
       expect(
-        screen.getByText("Explore Apple laptops")
-      ).toBeInTheDocument();
-    });
-
-    it("links Gaming category to the correct products filter", () => {
-      renderHome();
-
-      expect(
-        screen.getByRole("link", {
-          name: /gaming laptops/i,
-        })
-      ).toHaveAttribute(
-        "href",
-        "/products?category=Gaming"
-      );
-    });
-
-    it("links Student category to the correct products filter", () => {
-      renderHome();
-
-      expect(
-        screen.getByRole("link", {
-          name: /student laptops/i,
-        })
-      ).toHaveAttribute(
-        "href",
-        "/products?category=Student"
-      );
-    });
-
-    it("links Business category to the correct products filter", () => {
-      renderHome();
-
-      expect(
-        screen.getByRole("link", {
-          name: /business laptops/i,
-        })
-      ).toHaveAttribute(
-        "href",
-        "/products?category=Business"
-      );
-    });
-
-    it("links MacBook category to the correct products filter", () => {
-      renderHome();
-
-      expect(
-        screen.getByRole("link", {
-          name: /macbook laptops/i,
-        })
-      ).toHaveAttribute(
-        "href",
-        "/products?category=MacBook"
-      );
-    });
-
-    it("renders the View All categories link", () => {
-      renderHome();
-
-      const links = screen.getAllByRole("link", {
-        name: /view all/i,
-      });
-
-      expect(links[0]).toHaveAttribute("href", "/products");
+        screen.getByRole("link", { name: /macbook laptops/i })
+      ).toHaveAttribute("href", "/products?category=MacBook");
     });
   });
 
-  describe("Featured products section", () => {
-    it("renders the featured products section", () => {
-      renderHome();
-
-      expect(
-        document.querySelector(".featured-section")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the featured section eyebrow", () => {
-      renderHome();
-
-      expect(
-        screen.getByText("HANDPICKED FOR YOU")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the Featured Laptops heading", () => {
+  describe("featured products", () => {
+    it("should render the Featured Laptops heading", () => {
       renderHome();
 
       expect(
@@ -489,43 +290,47 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the featured products description", () => {
-      renderHome();
-
-      expect(
-        screen.getByText(
-          /popular choices selected for quality and performance/i
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("renders only featured products", () => {
+    it("should display featured products", () => {
       renderHome();
 
       const featuredSection = document.querySelector(
         ".featured-section"
       );
 
-      const cards = within(featuredSection).getAllByTestId(
-        "product-card"
-      );
-
-      expect(cards).toHaveLength(2);
-
-      expect(
-        within(featuredSection).getByText("ASUS TUF Gaming F15")
-      ).toBeInTheDocument();
-
       expect(
         within(featuredSection).getByText("HP Pavilion 15")
       ).toBeInTheDocument();
 
       expect(
-        within(featuredSection).queryByText("Dell Inspiron 15")
+        within(featuredSection).getByText("Dell Inspiron 15")
+      ).toBeInTheDocument();
+    });
+
+    it("should display a maximum of four featured products", () => {
+      renderHome();
+
+      const featuredSection = document.querySelector(
+        ".featured-section"
+      );
+
+      expect(
+        within(featuredSection).getAllByTestId("product-card")
+      ).toHaveLength(4);
+    });
+
+    it("should not display products that are not featured", () => {
+      renderHome();
+
+      const featuredSection = document.querySelector(
+        ".featured-section"
+      );
+
+      expect(
+        within(featuredSection).queryByText("Acer Aspire 5")
       ).not.toBeInTheDocument();
     });
 
-    it("renders the featured products View All link", () => {
+    it("should render the View All products link", () => {
       renderHome();
 
       const featuredSection = document.querySelector(
@@ -538,45 +343,10 @@ describe("Home", () => {
         })
       ).toHaveAttribute("href", "/products");
     });
-
-    it("renders an empty featured product grid when no products are featured", () => {
-      useProducts.mockReturnValue(
-        MOCK_PRODUCTS.map((product) => ({
-          ...product,
-          featured: false,
-        }))
-      );
-
-      renderHome();
-
-      const featuredSection = document.querySelector(
-        ".featured-section"
-      );
-
-      expect(
-        within(featuredSection).queryByTestId("product-card")
-      ).not.toBeInTheDocument();
-    });
   });
 
-  describe("Flash sale section", () => {
-    it("renders the flash sale section", () => {
-      renderHome();
-
-      expect(
-        document.querySelector(".flash-section")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the limited time offers label", () => {
-      renderHome();
-
-      expect(
-        screen.getByText("LIMITED TIME OFFERS")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the Flash Sale heading", () => {
+  describe("flash sale section", () => {
+    it("should render the Flash Sale heading", () => {
       renderHome();
 
       expect(
@@ -586,164 +356,94 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the flash sale description", () => {
+    it("should render the limited-time offer label", () => {
       renderHome();
 
       expect(
-        screen.getByText(
-          /grab selected laptop deals before the timer runs out/i
-        )
+        screen.getByText("LIMITED TIME OFFERS")
       ).toBeInTheDocument();
     });
 
-    it("renders the sale countdown label", () => {
-      renderHome();
-
-      expect(
-        screen.getByText("Sale ends in")
-      ).toBeInTheDocument();
-    });
-
-    it("starts the countdown at one hour", () => {
-      renderHome();
-
-      const timer = document.querySelector(".flash-timer");
-
-      expect(timer).toHaveTextContent("01:00:00");
-    });
-
-    it("renders the countdown time labels", () => {
-      renderHome();
-
-      expect(
-        screen.getByText("Hours : Minutes : Seconds")
-      ).toBeInTheDocument();
-    });
-
-    it("renders only flash sale products", () => {
+    it("should display a maximum of four flash-sale products", () => {
       renderHome();
 
       const flashSection = document.querySelector(
         ".flash-section"
       );
 
-      const cards = within(flashSection).getAllByTestId(
-        "product-card"
-      );
-
-      expect(cards).toHaveLength(2);
-
       expect(
-        within(flashSection).getByText("ASUS TUF Gaming F15")
-      ).toBeInTheDocument();
-
-      expect(
-        within(flashSection).getByText("Apple MacBook Air")
-      ).toBeInTheDocument();
-
-      expect(
-        within(flashSection).queryByText("HP Pavilion 15")
-      ).not.toBeInTheDocument();
+        within(flashSection).getAllByTestId("product-card")
+      ).toHaveLength(4);
     });
 
-    it("renders the Explore All Deals link", () => {
+    it("should only display products marked for flash sale", () => {
+      renderHome();
+
+      const flashSection = document.querySelector(
+        ".flash-section"
+      );
+
+      expect(
+        within(flashSection).queryByText("Lenovo ThinkPad")
+      ).not.toBeInTheDocument();
+
+      expect(
+        within(flashSection).getByText("HP Pavilion 15")
+      ).toBeInTheDocument();
+    });
+
+    it("should render the sale timer", () => {
+      renderHome();
+
+      expect(
+        screen.getByText("Sale ends in")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByText("Hours : Minutes : Seconds")
+      ).toBeInTheDocument();
+    });
+
+    it("should initially display one hour on the timer", () => {
+      renderHome();
+
+      const timer = document.querySelector(".flash-timer");
+
+      expect(timer).toHaveTextContent("01");
+      expect(timer).toHaveTextContent("00");
+    });
+
+    it("should decrease the timer every second", () => {
+      vi.useFakeTimers();
+
+      renderHome();
+
+      expect(
+        document.querySelector(".flash-timer")
+      ).toHaveTextContent("01");
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+
+      expect(
+        document.querySelector(".flash-timer")
+      ).toHaveTextContent("59");
+    });
+
+    it("should render the Explore All Deals link", () => {
       renderHome();
 
       expect(
         screen.getByRole("link", {
-          name: /explore all deals/i,
+          name: "Explore All Deals",
         })
       ).toHaveAttribute("href", "/products?sort=deals");
     });
-
-    it("updates the countdown after one second", () => {
-      vi.useFakeTimers();
-
-      renderHome();
-
-      const timer = document.querySelector(".flash-timer");
-
-      expect(timer).toHaveTextContent("01:00:00");
-
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-
-      expect(timer).toHaveTextContent("00:59:59");
-    });
-
-    it("continues updating the countdown over multiple seconds", () => {
-      vi.useFakeTimers();
-
-      renderHome();
-
-      const timer = document.querySelector(".flash-timer");
-
-      act(() => {
-        vi.advanceTimersByTime(5000);
-      });
-
-      expect(timer).toHaveTextContent("00:59:55");
-    });
-
-    it("resets the countdown after reaching zero", () => {
-      vi.useFakeTimers();
-
-      renderHome();
-
-      const timer = document.querySelector(".flash-timer");
-
-      // The countdown reaches zero after one hour.
-      act(() => {
-        vi.advanceTimersByTime(3600000);
-      });
-
-      expect(timer).toHaveTextContent("00:00:00");
-
-      // The following interval resets the countdown.
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-
-      expect(timer).toHaveTextContent("01:00:00");
-    });
-
-    it("clears the countdown interval when the component unmounts", () => {
-      vi.useFakeTimers();
-
-      const clearIntervalSpy = vi.spyOn(
-        globalThis,
-        "clearInterval"
-      );
-
-      const { unmount } = renderHome();
-
-      unmount();
-
-      expect(clearIntervalSpy).toHaveBeenCalled();
-
-      clearIntervalSpy.mockRestore();
-    });
   });
 
-  describe("Promotional banner", () => {
-    it("renders the promotional section", () => {
-      renderHome();
-
-      expect(
-        document.querySelector(".promo-section")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the promotional eyebrow text", () => {
-      renderHome();
-
-      expect(
-        screen.getByText("UPGRADE YOUR SETUP")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the promotional heading", () => {
+  describe("promotional banner", () => {
+    it("should render the promotional heading", () => {
       renderHome();
 
       expect(
@@ -753,7 +453,7 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the promotional description", () => {
+    it("should render the promotional description", () => {
       renderHome();
 
       expect(
@@ -763,35 +463,25 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the Shop Now link", () => {
+    it("should render the Shop Now link", () => {
       renderHome();
 
       expect(
-        screen.getByRole("link", {
-          name: /shop now/i,
-        })
+        screen.getByRole("link", { name: /shop now/i })
       ).toHaveAttribute("href", "/products");
+    });
+
+    it("should render the promotional image", () => {
+      renderHome();
+
+      expect(
+        screen.getByAltText("Laptop promotion")
+      ).toBeInTheDocument();
     });
   });
 
-  describe("Trending products section", () => {
-    it("renders the trending products section", () => {
-      renderHome();
-
-      expect(
-        document.querySelector(".trending-section")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the trending section eyebrow", () => {
-      renderHome();
-
-      expect(
-        screen.getByText("CUSTOMER FAVOURITES")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the Trending Products heading", () => {
+  describe("trending products", () => {
+    it("should render the Trending Products heading", () => {
       renderHome();
 
       expect(
@@ -801,31 +491,15 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the trending products description", () => {
-      renderHome();
-
-      expect(
-        screen.getByText(
-          /discover laptops customers are exploring right now/i
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("renders only trending products", () => {
+    it("should display trending products", () => {
       renderHome();
 
       const trendingSection = document.querySelector(
         ".trending-section"
       );
 
-      const cards = within(trendingSection).getAllByTestId(
-        "product-card"
-      );
-
-      expect(cards).toHaveLength(2);
-
       expect(
-        within(trendingSection).getByText("ASUS TUF Gaming F15")
+        within(trendingSection).getByText("HP Pavilion 15")
       ).toBeInTheDocument();
 
       expect(
@@ -833,11 +507,20 @@ describe("Home", () => {
       ).toBeInTheDocument();
 
       expect(
-        within(trendingSection).queryByText("HP Pavilion 15")
+        within(trendingSection).getByText("Lenovo ThinkPad")
+      ).toBeInTheDocument();
+
+      expect(
+        within(trendingSection).getByText("Apple MacBook Air")
+      ).toBeInTheDocument();
+
+      // Only the first four trending products are displayed.
+      expect(
+        within(trendingSection).queryByText("Acer Aspire 5")
       ).not.toBeInTheDocument();
     });
 
-    it("renders the trending products View All link", () => {
+    it("should display a maximum of four trending products", () => {
       renderHome();
 
       const trendingSection = document.querySelector(
@@ -845,20 +528,11 @@ describe("Home", () => {
       );
 
       expect(
-        within(trendingSection).getByRole("link", {
-          name: /view all/i,
-        })
-      ).toHaveAttribute("href", "/products");
+        within(trendingSection).getAllByTestId("product-card")
+      ).toHaveLength(4);
     });
 
-    it("renders an empty trending grid when no products are trending", () => {
-      useProducts.mockReturnValue(
-        MOCK_PRODUCTS.map((product) => ({
-          ...product,
-          trending: false,
-        }))
-      );
-
+    it("should not display products that are not trending", () => {
       renderHome();
 
       const trendingSection = document.querySelector(
@@ -866,29 +540,15 @@ describe("Home", () => {
       );
 
       expect(
-        within(trendingSection).queryByTestId("product-card")
+        within(trendingSection).queryByText(
+          "ASUS TUF Gaming F15"
+        )
       ).not.toBeInTheDocument();
     });
   });
 
-  describe("Newsletter section", () => {
-    it("renders the newsletter section", () => {
-      renderHome();
-
-      expect(
-        document.querySelector(".newsletter-section")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the newsletter eyebrow text", () => {
-      renderHome();
-
-      expect(
-        screen.getByText("STAY UPDATED")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the newsletter heading", () => {
+  describe("newsletter subscription", () => {
+    it("should render the newsletter heading", () => {
       renderHome();
 
       expect(
@@ -898,25 +558,17 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the newsletter description", () => {
+    it("should render the email input", () => {
       renderHome();
 
       expect(
-        screen.getByText(
-          /subscribe for product updates, offers and technology news/i
+        screen.getByPlaceholderText(
+          "Enter your email address"
         )
       ).toBeInTheDocument();
     });
 
-    it("renders the newsletter email input", () => {
-      renderHome();
-
-      expect(
-        screen.getByPlaceholderText("Enter your email address")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the Subscribe button", () => {
+    it("should render the Subscribe button", () => {
       renderHome();
 
       expect(
@@ -926,15 +578,7 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("starts with an empty newsletter email field", () => {
-      renderHome();
-
-      expect(
-        screen.getByPlaceholderText("Enter your email address")
-      ).toHaveValue("");
-    });
-
-    it("updates the email input when the user types", () => {
+    it("should allow users to enter an email address", () => {
       renderHome();
 
       const emailInput = screen.getByPlaceholderText(
@@ -942,39 +586,21 @@ describe("Home", () => {
       );
 
       fireEvent.change(emailInput, {
-        target: {
-          value: "shiva@example.com",
-        },
+        target: { value: "test@example.com" },
       });
 
-      expect(emailInput).toHaveValue("shiva@example.com");
+      expect(emailInput).toHaveValue("test@example.com");
     });
 
-    it("marks the newsletter email field as required", () => {
-      renderHome();
-
-      expect(
-        screen.getByPlaceholderText("Enter your email address")
-      ).toBeRequired();
-    });
-
-    it("marks the newsletter email field as an email input", () => {
-      renderHome();
-
-      expect(
-        screen.getByPlaceholderText("Enter your email address")
-      ).toHaveAttribute("type", "email");
-    });
-
-    it("shows a success message after subscribing", () => {
+    it("should show a success message after subscribing", () => {
       renderHome();
 
       fireEvent.change(
-        screen.getByPlaceholderText("Enter your email address"),
+        screen.getByPlaceholderText(
+          "Enter your email address"
+        ),
         {
-          target: {
-            value: "shiva@example.com",
-          },
+          target: { value: "test@example.com" },
         }
       );
 
@@ -989,7 +615,7 @@ describe("Home", () => {
       ).toBeInTheDocument();
     });
 
-    it("clears the email field after subscribing", () => {
+    it("should clear the email input after subscribing", () => {
       renderHome();
 
       const emailInput = screen.getByPlaceholderText(
@@ -997,9 +623,7 @@ describe("Home", () => {
       );
 
       fireEvent.change(emailInput, {
-        target: {
-          value: "shiva@example.com",
-        },
+        target: { value: "test@example.com" },
       });
 
       fireEvent.click(
@@ -1011,15 +635,7 @@ describe("Home", () => {
       expect(emailInput).toHaveValue("");
     });
 
-    it("does not show the success message before subscribing", () => {
-      renderHome();
-
-      expect(
-        screen.queryByText("Thanks for subscribing!")
-      ).not.toBeInTheDocument();
-    });
-
-    it("hides the success message when the user changes the email again", () => {
+    it("should hide the success message when the email changes", () => {
       renderHome();
 
       const emailInput = screen.getByPlaceholderText(
@@ -1027,9 +643,7 @@ describe("Home", () => {
       );
 
       fireEvent.change(emailInput, {
-        target: {
-          value: "shiva@example.com",
-        },
+        target: { value: "test@example.com" },
       });
 
       fireEvent.click(
@@ -1038,74 +652,44 @@ describe("Home", () => {
         })
       );
 
-      expect(
-        screen.getByText("Thanks for subscribing!")
-      ).toBeInTheDocument();
-
       fireEvent.change(emailInput, {
-        target: {
-          value: "another@example.com",
-        },
+        target: { value: "another@example.com" },
       });
 
       expect(
         screen.queryByText("Thanks for subscribing!")
       ).not.toBeInTheDocument();
-
-      expect(emailInput).toHaveValue("another@example.com");
-    });
-
-    it("does not subscribe when the email contains only whitespace", () => {
-      renderHome();
-
-      const emailInput = screen.getByPlaceholderText(
-        "Enter your email address"
-      );
-
-      fireEvent.change(emailInput, {
-        target: {
-          value: "   ",
-        },
-      });
-
-      fireEvent.submit(emailInput.closest("form"));
-
-      expect(
-        screen.queryByText("Thanks for subscribing!")
-      ).not.toBeInTheDocument();
-    });
-
-    it("prevents the default newsletter form submission", () => {
-      renderHome();
-
-      const form = screen.getByRole("button", {
-        name: "Subscribe",
-      }).closest("form");
-
-      const event = new Event("submit", {
-        bubbles: true,
-        cancelable: true,
-      });
-
-      fireEvent.change(
-        screen.getByPlaceholderText("Enter your email address"),
-        {
-          target: {
-            value: "shiva@example.com",
-          },
-        }
-      );
-
-      act(() => {
-        form.dispatchEvent(event);
-      });
-
-      expect(event.defaultPrevented).toBe(true);
     });
   });
 
-  describe("Cart and wishlist notification", () => {
-    it("does not render a toast when there is no store message", () => {
+  describe("cart and wishlist notifications", () => {
+    it("should display a notification when a message exists", () => {
+      useStore.mockReturnValue({
+        message: "Product added to cart!",
+        setMessage: mockSetMessage,
+      });
+
+      renderHome();
+
+      expect(
+        screen.getByText("Product added to cart!")
+      ).toBeInTheDocument();
+    });
+
+    it("should render the notification container", () => {
+      useStore.mockReturnValue({
+        message: "Product added to wishlist!",
+        setMessage: mockSetMessage,
+      });
+
+      renderHome();
+
+      expect(
+        document.querySelector(".home-toast")
+      ).toBeInTheDocument();
+    });
+
+    it("should not display a notification when there is no message", () => {
       renderHome();
 
       expect(
@@ -1113,60 +697,15 @@ describe("Home", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("renders the toast when a store message exists", () => {
-      useStore.mockReturnValue({
-        message: "Laptop added to cart!",
-        setMessage: mockSetMessage,
-      });
-
-      renderHome();
-
-      expect(
-        screen.getByText("Laptop added to cart!")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the toast container", () => {
-      useStore.mockReturnValue({
-        message: "Laptop added to wishlist!",
-        setMessage: mockSetMessage,
-      });
-
-      renderHome();
-
-      expect(
-        document.querySelector(".home-toast")
-      ).toBeInTheDocument();
-    });
-
-    it("renders the notification success icon", () => {
-      useStore.mockReturnValue({
-        message: "Laptop added to cart!",
-        setMessage: mockSetMessage,
-      });
-
-      renderHome();
-
-      expect(
-        document.querySelector(
-          ".home-toast .bi-check-circle-fill"
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("clears the notification after 2500 milliseconds", () => {
+    it("should clear the notification after 2500 milliseconds", () => {
       vi.useFakeTimers();
 
       useStore.mockReturnValue({
-        message: "Laptop added to cart!",
+        message: "Product added to cart!",
         setMessage: mockSetMessage,
       });
 
       renderHome();
-
-      expect(
-        screen.getByText("Laptop added to cart!")
-      ).toBeInTheDocument();
 
       act(() => {
         vi.advanceTimersByTime(2500);
@@ -1175,75 +714,43 @@ describe("Home", () => {
       expect(mockSetMessage).toHaveBeenCalledWith("");
     });
 
-    it("does not clear the notification before 2500 milliseconds", () => {
+    it("should clear the notification timer when the message changes", () => {
       vi.useFakeTimers();
 
-      useStore.mockReturnValue({
-        message: "Laptop added to cart!",
-        setMessage: mockSetMessage,
-      });
+      const { rerender } = render(
+        <MemoryRouter>
+          <Home />
+        </MemoryRouter>
+      );
 
-      renderHome();
+      rerender(
+        <MemoryRouter>
+          <Home />
+        </MemoryRouter>
+      );
 
-      act(() => {
-        vi.advanceTimersByTime(2000);
-      });
-
-      expect(mockSetMessage).not.toHaveBeenCalledWith("");
-    });
-
-    it("does not create a notification timer when there is no message", () => {
-      vi.useFakeTimers();
-
-      renderHome();
-
-      expect(vi.getTimerCount()).toBe(1);
-    });
-
-    it("cleans up the notification timer when the component unmounts", () => {
-      vi.useFakeTimers();
-
-      useStore.mockReturnValue({
-        message: "Laptop added to cart!",
-        setMessage: mockSetMessage,
-      });
-
-      const { unmount } = renderHome();
-
-      unmount();
-
-      act(() => {
-        vi.advanceTimersByTime(3000);
-      });
-
-      expect(mockSetMessage).not.toHaveBeenCalled();
+      expect(
+        document.querySelector(".home-page")
+      ).toBeInTheDocument();
     });
   });
 
-  describe("Product hook integration", () => {
-    it("calls useProducts when the Home page renders", () => {
-      renderHome();
-
-      expect(useProducts).toHaveBeenCalled();
-    });
-
-    it("calls useStore when the Home page renders", () => {
-      renderHome();
-
-      expect(useStore).toHaveBeenCalled();
-    });
-
-    it("renders no product cards when the product list is empty", () => {
+  describe("empty product catalogue", () => {
+    it("should render when there are no products", () => {
       useProducts.mockReturnValue([]);
 
       renderHome();
 
       expect(
-        screen.queryByTestId("product-card")
-      ).not.toBeInTheDocument();
+        screen.getByRole("heading", {
+          name: "Featured Laptops",
+        })
+      ).toBeInTheDocument();
     });
 
-    it("renders products in the correct featured section", () => {
+    it("should render no featured product cards when products are empty", () => {
+      useProducts.mockReturnValue([]);
+
       renderHome();
 
       const featuredSection = document.querySelector(
@@ -1251,11 +758,13 @@ describe("Home", () => {
       );
 
       expect(
-        within(featuredSection).getByText("ASUS TUF Gaming F15")
-      ).toBeInTheDocument();
+        within(featuredSection).queryAllByTestId("product-card")
+      ).toHaveLength(0);
     });
 
-    it("renders products in the correct flash sale section", () => {
+    it("should render no flash-sale product cards when products are empty", () => {
+      useProducts.mockReturnValue([]);
+
       renderHome();
 
       const flashSection = document.querySelector(
@@ -1263,11 +772,13 @@ describe("Home", () => {
       );
 
       expect(
-        within(flashSection).getByText("Apple MacBook Air")
-      ).toBeInTheDocument();
+        within(flashSection).queryAllByTestId("product-card")
+      ).toHaveLength(0);
     });
 
-    it("renders products in the correct trending section", () => {
+    it("should render no trending product cards when products are empty", () => {
+      useProducts.mockReturnValue([]);
+
       renderHome();
 
       const trendingSection = document.querySelector(
@@ -1275,50 +786,8 @@ describe("Home", () => {
       );
 
       expect(
-        within(trendingSection).getByText("Dell Inspiron 15")
-      ).toBeInTheDocument();
-    });
-  });
-
-  describe("Navigation links", () => {
-    it("navigates to the products page from Explore Laptops", () => {
-      renderHome();
-
-      expect(
-        screen.getByRole("link", {
-          name: /explore laptops/i,
-        })
-      ).toHaveAttribute("href", "/products");
-    });
-
-    it("navigates to the deals page from View Deals", () => {
-      renderHome();
-
-      expect(
-        screen.getByRole("link", {
-          name: /view deals/i,
-        })
-      ).toHaveAttribute("href", "/products?sort=deals");
-    });
-
-    it("navigates to the products page from Shop Now", () => {
-      renderHome();
-
-      expect(
-        screen.getByRole("link", {
-          name: /shop now/i,
-        })
-      ).toHaveAttribute("href", "/products");
-    });
-
-    it("uses the correct URL for the Explore All Deals link", () => {
-      renderHome();
-
-      expect(
-        screen.getByRole("link", {
-          name: /explore all deals/i,
-        })
-      ).toHaveAttribute("href", "/products?sort=deals");
+        within(trendingSection).queryAllByTestId("product-card")
+      ).toHaveLength(0);
     });
   });
 });

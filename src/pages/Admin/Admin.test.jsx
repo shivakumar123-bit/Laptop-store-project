@@ -1,5 +1,13 @@
 
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+} from "vitest";
+
 import {
   render,
   screen,
@@ -10,7 +18,10 @@ import {
 
 import Admin from "./Admin";
 import { useStore } from "../../context/StoreContext";
-import { getProducts, PRODUCT_STORAGE_KEY } from "../../data/products";
+import {
+  getProducts,
+  PRODUCT_STORAGE_KEY,
+} from "../../data/products";
 
 const ACTIVITY_STORAGE_KEY = "laptophub_admin_activity";
 
@@ -53,7 +64,13 @@ vi.mock("./AdminInventory", () => ({
       <span>{products.length} inventory products</span>
       <button
         type="button"
-        onClick={() => onUpdateStock(products[0]?.id, 3, "Test adjustment")}
+        onClick={() =>
+          onUpdateStock(
+            products[0]?.id,
+            3,
+            "Test adjustment"
+          )
+        }
       >
         Update Test Stock
       </button>
@@ -154,8 +171,18 @@ const mockOrders = [
   },
 ];
 
-function renderAdmin() {
-  return render(<Admin />);
+function renderAdmin(initialPage = "products") {
+  const result = render(<Admin />);
+
+  // The dashboard opens on Overview by default.
+  // Select Products for tests that exercise product management.
+  if (initialPage === "products") {
+    fireEvent.click(
+      screen.getByRole("button", { name: "Products" })
+    );
+  }
+
+  return result;
 }
 
 function openAddProductForm() {
@@ -165,13 +192,19 @@ function openAddProductForm() {
 }
 
 function fillRequiredProductFields(name = "Lenovo ThinkPad") {
-  fireEvent.change(screen.getByPlaceholderText("Enter product name"), {
-    target: { value: name },
-  });
+  fireEvent.change(
+    screen.getByPlaceholderText("Enter product name"),
+    {
+      target: { value: name },
+    }
+  );
 
-  fireEvent.change(screen.getByPlaceholderText("Enter price"), {
-    target: { value: "75000" },
-  });
+  fireEvent.change(
+    screen.getByPlaceholderText("Enter price"),
+    {
+      target: { value: "75000" },
+    }
+  );
 }
 
 describe("Admin", () => {
@@ -207,7 +240,9 @@ describe("Admin", () => {
       renderAdmin();
 
       expect(
-        screen.getByRole("heading", { name: "Admin Dashboard" })
+        screen.getByRole("heading", {
+          name: "Admin Dashboard",
+        })
       ).toBeInTheDocument();
     });
 
@@ -224,7 +259,10 @@ describe("Admin", () => {
     it("should render the Administrator status", () => {
       renderAdmin();
 
-      expect(screen.getByText("Administrator")).toBeInTheDocument();
+      // Administrator appears in both the sidebar and header.
+      expect(
+        screen.getAllByText("Administrator").length
+      ).toBeGreaterThan(0);
     });
 
     it("should render all dashboard statistics", () => {
@@ -234,6 +272,7 @@ describe("Admin", () => {
       expect(screen.getByText("Total Orders")).toBeInTheDocument();
       expect(screen.getByText("Total Customers")).toBeInTheDocument();
       expect(screen.getByText("Total Revenue")).toBeInTheDocument();
+
       expect(
         screen.getByText("Low / Out of Stock")
       ).toBeInTheDocument();
@@ -289,7 +328,23 @@ describe("Admin", () => {
       expect(card).toHaveTextContent("2");
     });
 
-    it("should render the default Products tab", () => {
+    it("should open the Dashboard Overview by default", () => {
+      renderAdmin("dashboard");
+
+      expect(
+        screen.getByRole("heading", {
+          name: "Welcome to LaptopHub",
+        })
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByRole("button", {
+          name: "Overview",
+        })
+      ).toHaveAttribute("aria-current", "page");
+    });
+
+    it("should open Products when selected from the sidebar", () => {
       renderAdmin();
 
       expect(
@@ -297,6 +352,12 @@ describe("Admin", () => {
           name: "Product & Inventory Management",
         })
       ).toBeInTheDocument();
+
+      expect(
+        screen.getByRole("button", {
+          name: "Products",
+        })
+      ).toHaveAttribute("aria-current", "page");
     });
   });
 
@@ -306,6 +367,7 @@ describe("Admin", () => {
 
       expect(screen.getByText("HP Pavilion 15")).toBeInTheDocument();
       expect(screen.getByText("Dell Inspiron 15")).toBeInTheDocument();
+
       expect(
         screen.getByText("ASUS TUF Gaming F15")
       ).toBeInTheDocument();
@@ -385,21 +447,34 @@ describe("Admin", () => {
       renderAdmin();
 
       expect(screen.getByText(/Featured/)).toBeInTheDocument();
-      expect(screen.getAllByText(/Trending/).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(/Flash Sale/).length).toBeGreaterThan(0);
+
+      expect(
+        screen.getAllByText(/Trending/).length
+      ).toBeGreaterThan(0);
+
+      expect(
+        screen.getAllByText(/Flash Sale/).length
+      ).toBeGreaterThan(0);
     });
 
     it("should display the number of products found", () => {
       renderAdmin();
 
-      expect(screen.getByText("3 products found")).toBeInTheDocument();
+      expect(
+        screen.getByText("3 products found")
+      ).toBeInTheDocument();
     });
 
     it("should display Edit and Delete buttons for products", () => {
       renderAdmin();
 
-      expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(3);
-      expect(screen.getAllByRole("button", { name: "Delete" })).toHaveLength(3);
+      expect(
+        screen.getAllByRole("button", { name: "Edit" })
+      ).toHaveLength(3);
+
+      expect(
+        screen.getAllByRole("button", { name: "Delete" })
+      ).toHaveLength(3);
     });
   });
 
@@ -411,11 +486,16 @@ describe("Admin", () => {
         screen.getByPlaceholderText(
           "Search by product, brand or category..."
         ),
-        { target: { value: "HP Pavilion" } }
+        {
+          target: { value: "HP Pavilion" },
+        }
       );
 
       expect(screen.getByText("HP Pavilion 15")).toBeInTheDocument();
-      expect(screen.queryByText("Dell Inspiron 15")).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByText("Dell Inspiron 15")
+      ).not.toBeInTheDocument();
     });
 
     it("should search products by brand", () => {
@@ -425,14 +505,18 @@ describe("Admin", () => {
         screen.getByPlaceholderText(
           "Search by product, brand or category..."
         ),
-        { target: { value: "ASUS" } }
+        {
+          target: { value: "ASUS" },
+        }
       );
 
       expect(
         screen.getByText("ASUS TUF Gaming F15")
       ).toBeInTheDocument();
 
-      expect(screen.queryByText("HP Pavilion 15")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("HP Pavilion 15")
+      ).not.toBeInTheDocument();
     });
 
     it("should search products by category", () => {
@@ -442,14 +526,18 @@ describe("Admin", () => {
         screen.getByPlaceholderText(
           "Search by product, brand or category..."
         ),
-        { target: { value: "Gaming" } }
+        {
+          target: { value: "Gaming" },
+        }
       );
 
       expect(
         screen.getByText("ASUS TUF Gaming F15")
       ).toBeInTheDocument();
 
-      expect(screen.queryByText("HP Pavilion 15")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("HP Pavilion 15")
+      ).not.toBeInTheDocument();
     });
 
     it("should search products by badge", () => {
@@ -459,11 +547,16 @@ describe("Admin", () => {
         screen.getByPlaceholderText(
           "Search by product, brand or category..."
         ),
-        { target: { value: "Popular" } }
+        {
+          target: { value: "Popular" },
+        }
       );
 
       expect(screen.getByText("Dell Inspiron 15")).toBeInTheDocument();
-      expect(screen.queryByText("HP Pavilion 15")).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByText("HP Pavilion 15")
+      ).not.toBeInTheDocument();
     });
 
     it("should ignore search letter casing", () => {
@@ -473,7 +566,9 @@ describe("Admin", () => {
         screen.getByPlaceholderText(
           "Search by product, brand or category..."
         ),
-        { target: { value: "hp" } }
+        {
+          target: { value: "hp" },
+        }
       );
 
       expect(screen.getByText("HP Pavilion 15")).toBeInTheDocument();
@@ -486,7 +581,9 @@ describe("Admin", () => {
         screen.getByPlaceholderText(
           "Search by product, brand or category..."
         ),
-        { target: { value: "  HP  " } }
+        {
+          target: { value: "  HP  " },
+        }
       );
 
       expect(screen.getByText("HP Pavilion 15")).toBeInTheDocument();
@@ -499,7 +596,9 @@ describe("Admin", () => {
         screen.getByPlaceholderText(
           "Search by product, brand or category..."
         ),
-        { target: { value: "Nonexistent Laptop" } }
+        {
+          target: { value: "Nonexistent Laptop" },
+        }
       );
 
       expect(screen.getByText("No products found.")).toBeInTheDocument();
@@ -522,15 +621,21 @@ describe("Admin", () => {
       ).toBeInTheDocument();
 
       expect(
-        within(select).getByRole("option", { name: "In Stock" })
+        within(select).getByRole("option", {
+          name: "In Stock",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(select).getByRole("option", { name: "Low Stock" })
+        within(select).getByRole("option", {
+          name: "Low Stock",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(select).getByRole("option", { name: "Out of Stock" })
+        within(select).getByRole("option", {
+          name: "Out of Stock",
+        })
       ).toBeInTheDocument();
     });
 
@@ -541,11 +646,17 @@ describe("Admin", () => {
         screen.getByRole("combobox", {
           name: "Filter products by stock",
         }),
-        { target: { value: "in" } }
+        {
+          target: { value: "in" },
+        }
       );
 
       expect(screen.getByText("HP Pavilion 15")).toBeInTheDocument();
-      expect(screen.queryByText("Dell Inspiron 15")).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByText("Dell Inspiron 15")
+      ).not.toBeInTheDocument();
+
       expect(
         screen.queryByText("ASUS TUF Gaming F15")
       ).not.toBeInTheDocument();
@@ -558,11 +669,16 @@ describe("Admin", () => {
         screen.getByRole("combobox", {
           name: "Filter products by stock",
         }),
-        { target: { value: "low" } }
+        {
+          target: { value: "low" },
+        }
       );
 
       expect(screen.getByText("Dell Inspiron 15")).toBeInTheDocument();
-      expect(screen.queryByText("HP Pavilion 15")).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByText("HP Pavilion 15")
+      ).not.toBeInTheDocument();
     });
 
     it("should filter out-of-stock products", () => {
@@ -572,14 +688,18 @@ describe("Admin", () => {
         screen.getByRole("combobox", {
           name: "Filter products by stock",
         }),
-        { target: { value: "out" } }
+        {
+          target: { value: "out" },
+        }
       );
 
       expect(
         screen.getByText("ASUS TUF Gaming F15")
       ).toBeInTheDocument();
 
-      expect(screen.queryByText("HP Pavilion 15")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("HP Pavilion 15")
+      ).not.toBeInTheDocument();
     });
 
     it("should combine search and stock filters", () => {
@@ -589,29 +709,37 @@ describe("Admin", () => {
         screen.getByPlaceholderText(
           "Search by product, brand or category..."
         ),
-        { target: { value: "Dell" } }
+        {
+          target: { value: "Dell" },
+        }
       );
 
       fireEvent.change(
         screen.getByRole("combobox", {
           name: "Filter products by stock",
         }),
-        { target: { value: "low" } }
+        {
+          target: { value: "low" },
+        }
       );
 
       expect(screen.getByText("Dell Inspiron 15")).toBeInTheDocument();
-      expect(screen.queryByText("HP Pavilion 15")).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByText("HP Pavilion 15")
+      ).not.toBeInTheDocument();
     });
   });
 
-    describe("add product form", () => {
+  describe("add product form", () => {
     it("should open the add product form", () => {
       renderAdmin();
-
       openAddProductForm();
 
       expect(
-        screen.getByRole("heading", { name: "Add New Product" })
+        screen.getByRole("heading", {
+          name: "Add New Product",
+        })
       ).toBeInTheDocument();
     });
 
@@ -619,11 +747,25 @@ describe("Admin", () => {
       renderAdmin();
       openAddProductForm();
 
-      expect(screen.getByPlaceholderText("Enter product name")).toBeInTheDocument();
-      expect(screen.getByPlaceholderText("Enter brand")).toBeInTheDocument();
-      expect(screen.getByPlaceholderText("Enter price")).toBeInTheDocument();
-      expect(screen.getByPlaceholderText("Enter original price")).toBeInTheDocument();
-      expect(screen.getByPlaceholderText("Enter product description")).toBeInTheDocument();
+      expect(
+        screen.getByPlaceholderText("Enter product name")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByPlaceholderText("Enter brand")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByPlaceholderText("Enter price")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByPlaceholderText("Enter original price")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByPlaceholderText("Enter product description")
+      ).toBeInTheDocument();
     });
 
     it("should render the category options", () => {
@@ -633,23 +775,33 @@ describe("Admin", () => {
       const category = screen.getByLabelText("Category");
 
       expect(
-        within(category).getByRole("option", { name: "Business" })
+        within(category).getByRole("option", {
+          name: "Business",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(category).getByRole("option", { name: "Gaming" })
+        within(category).getByRole("option", {
+          name: "Gaming",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(category).getByRole("option", { name: "Student" })
+        within(category).getByRole("option", {
+          name: "Student",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(category).getByRole("option", { name: "MacBook" })
+        within(category).getByRole("option", {
+          name: "MacBook",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(category).getByRole("option", { name: "Ultrabook" })
+        within(category).getByRole("option", {
+          name: "Ultrabook",
+        })
       ).toBeInTheDocument();
     });
 
@@ -657,7 +809,9 @@ describe("Admin", () => {
       renderAdmin();
       openAddProductForm();
 
-      expect(screen.getByLabelText("Category")).toHaveValue("Business");
+      expect(
+        screen.getByLabelText("Category")
+      ).toHaveValue("Business");
     });
 
     it("should show the default stock quantity", () => {
@@ -673,9 +827,17 @@ describe("Admin", () => {
       renderAdmin();
       openAddProductForm();
 
-      expect(screen.getByLabelText("Featured Product")).toBeInTheDocument();
-      expect(screen.getByLabelText("Trending Product")).toBeInTheDocument();
-      expect(screen.getByLabelText("Flash Sale")).toBeInTheDocument();
+      expect(
+        screen.getByLabelText("Featured Product")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByLabelText("Trending Product")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByLabelText("Flash Sale")
+      ).toBeInTheDocument();
     });
 
     it("should close the form using the close button", () => {
@@ -683,11 +845,15 @@ describe("Admin", () => {
       openAddProductForm();
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Close form" })
+        screen.getByRole("button", {
+          name: "Close form",
+        })
       );
 
       expect(
-        screen.queryByRole("heading", { name: "Add New Product" })
+        screen.queryByRole("heading", {
+          name: "Add New Product",
+        })
       ).not.toBeInTheDocument();
     });
 
@@ -695,10 +861,16 @@ describe("Admin", () => {
       renderAdmin();
       openAddProductForm();
 
-      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Cancel",
+        })
+      );
 
       expect(
-        screen.queryByRole("heading", { name: "Add New Product" })
+        screen.queryByRole("heading", {
+          name: "Add New Product",
+        })
       ).not.toBeInTheDocument();
     });
 
@@ -706,15 +878,19 @@ describe("Admin", () => {
       renderAdmin();
       openAddProductForm();
 
-      fireEvent.change(screen.getByPlaceholderText("Enter price"), {
-        target: { value: "50000" },
-      });
+      fireEvent.change(
+        screen.getByPlaceholderText("Enter price"),
+        {
+          target: { value: "50000" },
+        }
+      );
 
-      // Submit the form directly to bypass browser-native required validation.
       fireEvent.submit(document.querySelector("form"));
 
       expect(
-        screen.getByText("Please enter the product name and price.")
+        screen.getByText(
+          "Please enter the product name and price."
+        )
       ).toBeInTheDocument();
     });
 
@@ -722,15 +898,19 @@ describe("Admin", () => {
       renderAdmin();
       openAddProductForm();
 
-      fireEvent.change(screen.getByPlaceholderText("Enter product name"), {
-        target: { value: "Test Laptop" },
-      });
+      fireEvent.change(
+        screen.getByPlaceholderText("Enter product name"),
+        {
+          target: { value: "Test Laptop" },
+        }
+      );
 
-      // Submit the form directly to bypass browser-native required validation.
       fireEvent.submit(document.querySelector("form"));
 
       expect(
-        screen.getByText("Please enter the product name and price.")
+        screen.getByText(
+          "Please enter the product name and price."
+        )
       ).toBeInTheDocument();
     });
 
@@ -740,9 +920,14 @@ describe("Admin", () => {
 
       fillRequiredProductFields("Lenovo ThinkPad");
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       expect(screen.getByText("Lenovo ThinkPad")).toBeInTheDocument();
+
       expect(
         screen.getByRole("status")
       ).toHaveTextContent("Product added successfully.");
@@ -754,7 +939,11 @@ describe("Admin", () => {
 
       fillRequiredProductFields("Lenovo ThinkPad");
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       const savedProducts = JSON.parse(
         localStorage.getItem(PRODUCT_STORAGE_KEY)
@@ -771,7 +960,11 @@ describe("Admin", () => {
 
       fillRequiredProductFields("  Lenovo ThinkPad  ");
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       const savedProducts = JSON.parse(
         localStorage.getItem(PRODUCT_STORAGE_KEY)
@@ -786,7 +979,11 @@ describe("Admin", () => {
 
       fillRequiredProductFields();
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       const savedProducts = JSON.parse(
         localStorage.getItem(PRODUCT_STORAGE_KEY)
@@ -803,10 +1000,16 @@ describe("Admin", () => {
 
       fireEvent.change(
         screen.getByLabelText("Available Stock Quantity *"),
-        { target: { value: "3" } }
+        {
+          target: { value: "3" },
+        }
       );
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       const savedProducts = JSON.parse(
         localStorage.getItem(PRODUCT_STORAGE_KEY)
@@ -823,10 +1026,16 @@ describe("Admin", () => {
 
       fireEvent.change(
         screen.getByLabelText("Available Stock Quantity *"),
-        { target: { value: "0" } }
+        {
+          target: { value: "0" },
+        }
       );
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       const savedProducts = JSON.parse(
         localStorage.getItem(PRODUCT_STORAGE_KEY)
@@ -841,10 +1050,19 @@ describe("Admin", () => {
 
       fillRequiredProductFields("Featured Laptop");
 
-      fireEvent.click(screen.getByLabelText("Featured Product"));
-      fireEvent.click(screen.getByLabelText("Trending Product"));
+      fireEvent.click(
+        screen.getByLabelText("Featured Product")
+      );
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByLabelText("Trending Product")
+      );
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       const savedProducts = JSON.parse(
         localStorage.getItem(PRODUCT_STORAGE_KEY)
@@ -861,13 +1079,20 @@ describe("Admin", () => {
 
       fillRequiredProductFields();
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       expect(
-        screen.queryByRole("heading", { name: "Add New Product" })
+        screen.queryByRole("heading", {
+          name: "Add New Product",
+        })
       ).not.toBeInTheDocument();
     });
   });
+
   describe("edit product", () => {
     it("should open the edit form for a selected product", () => {
       renderAdmin();
@@ -877,11 +1102,15 @@ describe("Admin", () => {
         .closest("tr");
 
       fireEvent.click(
-        within(productRow).getByRole("button", { name: "Edit" })
+        within(productRow).getByRole("button", {
+          name: "Edit",
+        })
       );
 
       expect(
-        screen.getByRole("heading", { name: "Edit Product" })
+        screen.getByRole("heading", {
+          name: "Edit Product",
+        })
       ).toBeInTheDocument();
     });
 
@@ -893,15 +1122,22 @@ describe("Admin", () => {
         .closest("tr");
 
       fireEvent.click(
-        within(productRow).getByRole("button", { name: "Edit" })
+        within(productRow).getByRole("button", {
+          name: "Edit",
+        })
       );
 
-      expect(screen.getByPlaceholderText("Enter product name")).toHaveValue(
-        "HP Pavilion 15"
-      );
+      expect(
+        screen.getByPlaceholderText("Enter product name")
+      ).toHaveValue("HP Pavilion 15");
 
-      expect(screen.getByPlaceholderText("Enter brand")).toHaveValue("HP");
-      expect(screen.getByPlaceholderText("Enter price")).toHaveValue(55999);
+      expect(
+        screen.getByPlaceholderText("Enter brand")
+      ).toHaveValue("HP");
+
+      expect(
+        screen.getByPlaceholderText("Enter price")
+      ).toHaveValue(55999);
     });
 
     it("should update an existing product", () => {
@@ -912,18 +1148,28 @@ describe("Admin", () => {
         .closest("tr");
 
       fireEvent.click(
-        within(productRow).getByRole("button", { name: "Edit" })
+        within(productRow).getByRole("button", {
+          name: "Edit",
+        })
       );
 
-      fireEvent.change(screen.getByPlaceholderText("Enter product name"), {
-        target: { value: "HP Pavilion Updated" },
-      });
+      fireEvent.change(
+        screen.getByPlaceholderText("Enter product name"),
+        {
+          target: { value: "HP Pavilion Updated" },
+        }
+      );
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Update Product" })
+        screen.getByRole("button", {
+          name: "Update Product",
+        })
       );
 
-      expect(screen.getByText("HP Pavilion Updated")).toBeInTheDocument();
+      expect(
+        screen.getByText("HP Pavilion Updated")
+      ).toBeInTheDocument();
+
       expect(
         screen.getByRole("status")
       ).toHaveTextContent("Product updated successfully.");
@@ -937,15 +1183,22 @@ describe("Admin", () => {
         .closest("tr");
 
       fireEvent.click(
-        within(productRow).getByRole("button", { name: "Edit" })
+        within(productRow).getByRole("button", {
+          name: "Edit",
+        })
       );
 
-      fireEvent.change(screen.getByPlaceholderText("Enter product name"), {
-        target: { value: "HP Pavilion Updated" },
-      });
+      fireEvent.change(
+        screen.getByPlaceholderText("Enter product name"),
+        {
+          target: { value: "HP Pavilion Updated" },
+        }
+      );
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Update Product" })
+        screen.getByRole("button", {
+          name: "Update Product",
+        })
       );
 
       const savedProducts = JSON.parse(
@@ -963,7 +1216,9 @@ describe("Admin", () => {
 
   describe("delete product", () => {
     it("should ask for confirmation before deleting a product", () => {
-      const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+      const confirmSpy = vi
+        .spyOn(window, "confirm")
+        .mockReturnValue(false);
 
       renderAdmin();
 
@@ -972,7 +1227,9 @@ describe("Admin", () => {
         .closest("tr");
 
       fireEvent.click(
-        within(productRow).getByRole("button", { name: "Delete" })
+        within(productRow).getByRole("button", {
+          name: "Delete",
+        })
       );
 
       expect(confirmSpy).toHaveBeenCalledWith(
@@ -990,7 +1247,9 @@ describe("Admin", () => {
         .closest("tr");
 
       fireEvent.click(
-        within(productRow).getByRole("button", { name: "Delete" })
+        within(productRow).getByRole("button", {
+          name: "Delete",
+        })
       );
 
       expect(screen.getByText("HP Pavilion 15")).toBeInTheDocument();
@@ -1010,10 +1269,14 @@ describe("Admin", () => {
         .closest("tr");
 
       fireEvent.click(
-        within(productRow).getByRole("button", { name: "Delete" })
+        within(productRow).getByRole("button", {
+          name: "Delete",
+        })
       );
 
-      expect(screen.queryByText("HP Pavilion 15")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("HP Pavilion 15")
+      ).not.toBeInTheDocument();
 
       expect(
         screen.getByRole("status")
@@ -1030,7 +1293,9 @@ describe("Admin", () => {
         .closest("tr");
 
       fireEvent.click(
-        within(productRow).getByRole("button", { name: "Delete" })
+        within(productRow).getByRole("button", {
+          name: "Delete",
+        })
       );
 
       const savedProducts = JSON.parse(
@@ -1038,6 +1303,7 @@ describe("Admin", () => {
       );
 
       expect(savedProducts).toHaveLength(2);
+
       expect(
         savedProducts.some((product) => product.id === 2)
       ).toBe(false);
@@ -1051,17 +1317,25 @@ describe("Admin", () => {
 
       fillRequiredProductFields("Notification Test Laptop");
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
-
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "Product added successfully."
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
       );
+
+      expect(
+        screen.getByRole("status")
+      ).toHaveTextContent("Product added successfully.");
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Dismiss notification" })
+        screen.getByRole("button", {
+          name: "Dismiss notification",
+        })
       );
 
-      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("status")
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -1069,17 +1343,27 @@ describe("Admin", () => {
     it("should open the Orders tab", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Orders" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Orders",
+        })
+      );
 
       expect(
-        screen.getByRole("heading", { name: "Order Management" })
+        screen.getByRole("heading", {
+          name: "Order Management",
+        })
       ).toBeInTheDocument();
     });
 
     it("should display order records", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Orders" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Orders",
+        })
+      );
 
       expect(screen.getByText("ORD-001")).toBeInTheDocument();
       expect(screen.getByText("ORD-002")).toBeInTheDocument();
@@ -1088,7 +1372,11 @@ describe("Admin", () => {
     it("should display customer names in orders", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Orders" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Orders",
+        })
+      );
 
       expect(screen.getByText("Rahul Sharma")).toBeInTheDocument();
       expect(screen.getByText("Priya Kumar")).toBeInTheDocument();
@@ -1097,9 +1385,15 @@ describe("Admin", () => {
     it("should calculate the total number of ordered items", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Orders" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Orders",
+        })
+      );
 
-      const orderRow = screen.getByText("ORD-001").closest("tr");
+      const orderRow = screen
+        .getByText("ORD-001")
+        .closest("tr");
 
       expect(orderRow).toHaveTextContent("3");
     });
@@ -1107,10 +1401,19 @@ describe("Admin", () => {
     it("should display order totals", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Orders" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Orders",
+        })
+      );
 
-      const firstOrderRow = screen.getByText("ORD-001").closest("tr");
-      const secondOrderRow = screen.getByText("ORD-002").closest("tr");
+      const firstOrderRow = screen
+        .getByText("ORD-001")
+        .closest("tr");
+
+      const secondOrderRow = screen
+        .getByText("ORD-002")
+        .closest("tr");
 
       expect(firstOrderRow).toHaveTextContent(/₹1,00,000/);
       expect(secondOrderRow).toHaveTextContent(/₹50,000/);
@@ -1119,7 +1422,11 @@ describe("Admin", () => {
     it("should display the current order status", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Orders" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Orders",
+        })
+      );
 
       expect(
         screen.getByRole("combobox", {
@@ -1137,30 +1444,44 @@ describe("Admin", () => {
     it("should render the order status options", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Orders" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Orders",
+        })
+      );
 
       const statusSelect = screen.getByRole("combobox", {
         name: "Update status for ORD-001",
       });
 
       expect(
-        within(statusSelect).getByRole("option", { name: "Confirmed" })
+        within(statusSelect).getByRole("option", {
+          name: "Confirmed",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(statusSelect).getByRole("option", { name: "Processing" })
+        within(statusSelect).getByRole("option", {
+          name: "Processing",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(statusSelect).getByRole("option", { name: "Shipped" })
+        within(statusSelect).getByRole("option", {
+          name: "Shipped",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(statusSelect).getByRole("option", { name: "Delivered" })
+        within(statusSelect).getByRole("option", {
+          name: "Delivered",
+        })
       ).toBeInTheDocument();
 
       expect(
-        within(statusSelect).getByRole("option", { name: "Cancelled" })
+        within(statusSelect).getByRole("option", {
+          name: "Cancelled",
+        })
       ).toBeInTheDocument();
     });
 
@@ -1169,9 +1490,15 @@ describe("Admin", () => {
 
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Orders" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Orders",
+        })
+      );
 
-      expect(screen.getByText("No orders available yet.")).toBeInTheDocument();
+      expect(
+        screen.getByText("No orders available yet.")
+      ).toBeInTheDocument();
     });
 
     it("should show zero orders when the store orders value is invalid", () => {
@@ -1191,17 +1518,27 @@ describe("Admin", () => {
     it("should open the Customers tab", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Customers",
+        })
+      );
 
       expect(
-        screen.getByRole("heading", { name: "Customer Management" })
+        screen.getByRole("heading", {
+          name: "Customer Management",
+        })
       ).toBeInTheDocument();
     });
 
     it("should display customer names", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Customers",
+        })
+      );
 
       expect(screen.getByText("Rahul Sharma")).toBeInTheDocument();
       expect(screen.getByText("Priya Kumar")).toBeInTheDocument();
@@ -1210,7 +1547,11 @@ describe("Admin", () => {
     it("should display customer email addresses", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Customers",
+        })
+      );
 
       expect(screen.getByText("rahul@example.com")).toBeInTheDocument();
       expect(screen.getByText("priya@example.com")).toBeInTheDocument();
@@ -1219,7 +1560,11 @@ describe("Admin", () => {
     it("should display customer phone numbers", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Customers",
+        })
+      );
 
       expect(screen.getByText("9876543210")).toBeInTheDocument();
       expect(screen.getByText("9876500000")).toBeInTheDocument();
@@ -1228,7 +1573,11 @@ describe("Admin", () => {
     it("should display customer order counts", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Customers",
+        })
+      );
 
       const customerRow = screen
         .getByText("rahul@example.com")
@@ -1240,7 +1589,11 @@ describe("Admin", () => {
     it("should display customer total spending", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Customers",
+        })
+      );
 
       const customerRow = screen
         .getByText("rahul@example.com")
@@ -1264,7 +1617,11 @@ describe("Admin", () => {
 
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Customers",
+        })
+      );
 
       expect(
         screen.getByText("No customer records available yet.")
@@ -1291,7 +1648,11 @@ describe("Admin", () => {
 
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Customers",
+        })
+      );
 
       const customerRow = screen
         .getByText("rahul@example.com")
@@ -1307,11 +1668,15 @@ describe("Admin", () => {
       renderAdmin();
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Recent Activity" })
+        screen.getByRole("button", {
+          name: "Recent Activity",
+        })
       );
 
       expect(
-        screen.getByRole("heading", { name: "Recent Activity" })
+        screen.getByRole("heading", {
+          name: "Recent Activity",
+        })
       ).toBeInTheDocument();
     });
 
@@ -1319,7 +1684,9 @@ describe("Admin", () => {
       renderAdmin();
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Recent Activity" })
+        screen.getByRole("button", {
+          name: "Recent Activity",
+        })
       );
 
       expect(
@@ -1333,7 +1700,11 @@ describe("Admin", () => {
       openAddProductForm();
       fillRequiredProductFields("Activity Test Laptop");
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       const activity = JSON.parse(
         localStorage.getItem(ACTIVITY_STORAGE_KEY)
@@ -1350,14 +1721,23 @@ describe("Admin", () => {
       openAddProductForm();
       fillRequiredProductFields("Activity Test Laptop");
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Recent Activity" })
+        screen.getByRole("button", {
+          name: "Recent Activity",
+        })
       );
 
       expect(screen.getByText("Added product")).toBeInTheDocument();
-      expect(screen.getByText("Activity Test Laptop")).toBeInTheDocument();
+
+      expect(
+        screen.getByText("Activity Test Laptop")
+      ).toBeInTheDocument();
     });
 
     it("should save a deleted product activity", () => {
@@ -1370,7 +1750,9 @@ describe("Admin", () => {
         .closest("tr");
 
       fireEvent.click(
-        within(productRow).getByRole("button", { name: "Delete" })
+        within(productRow).getByRole("button", {
+          name: "Delete",
+        })
       );
 
       const activity = JSON.parse(
@@ -1382,12 +1764,15 @@ describe("Admin", () => {
     });
 
     it("should retain no more than twelve activity entries", () => {
-      const existingActivity = Array.from({ length: 12 }, (_, index) => ({
-        id: `ACT-${index}`,
-        action: "Previous action",
-        productName: `Product ${index}`,
-        createdAt: new Date().toISOString(),
-      }));
+      const existingActivity = Array.from(
+        { length: 12 },
+        (_, index) => ({
+          id: `ACT-${index}`,
+          action: "Previous action",
+          productName: `Product ${index}`,
+          createdAt: new Date().toISOString(),
+        })
+      );
 
       localStorage.setItem(
         ACTIVITY_STORAGE_KEY,
@@ -1399,7 +1784,11 @@ describe("Admin", () => {
       openAddProductForm();
       fillRequiredProductFields("Latest Activity Product");
 
-      fireEvent.click(screen.getByRole("button", { name: "Save Product" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Save Product",
+        })
+      );
 
       const activity = JSON.parse(
         localStorage.getItem(ACTIVITY_STORAGE_KEY)
@@ -1415,7 +1804,9 @@ describe("Admin", () => {
       renderAdmin();
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Contact Messages" })
+        screen.getByRole("button", {
+          name: "Contact Messages",
+        })
       );
 
       expect(
@@ -1427,58 +1818,74 @@ describe("Admin", () => {
       renderAdmin();
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Sales Analytics" })
+        screen.getByRole("button", {
+          name: "Sales Analytics",
+        })
       );
 
-      expect(screen.getByTestId("admin-analytics")).toHaveTextContent(
-        "Analytics: 2 orders, 3 products"
-      );
+      expect(
+        screen.getByTestId("admin-analytics")
+      ).toHaveTextContent("Analytics: 2 orders, 3 products");
     });
 
     it("should open the Inventory tab", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Inventory" }));
-
-      expect(screen.getByTestId("admin-inventory")).toHaveTextContent(
-        "3 inventory products"
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Inventory",
+        })
       );
+
+      expect(
+        screen.getByTestId("admin-inventory")
+      ).toHaveTextContent("3 inventory products");
     });
 
     it("should open the Coupons & Discounts tab", () => {
       renderAdmin();
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Coupons & Discounts" })
+        screen.getByRole("button", {
+          name: "Coupons & Discounts",
+        })
       );
 
-      expect(screen.getByTestId("admin-coupons")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("admin-coupons")
+      ).toBeInTheDocument();
     });
 
     it("should pass orders and products to Analytics", () => {
       renderAdmin();
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Sales Analytics" })
+        screen.getByRole("button", {
+          name: "Sales Analytics",
+        })
       );
 
-      expect(screen.getByTestId("admin-analytics")).toHaveTextContent(
-        "2 orders"
-      );
+      expect(
+        screen.getByTestId("admin-analytics")
+      ).toHaveTextContent("2 orders");
 
-      expect(screen.getByTestId("admin-analytics")).toHaveTextContent(
-        "3 products"
-      );
+      expect(
+        screen.getByTestId("admin-analytics")
+      ).toHaveTextContent("3 products");
     });
 
     it("should pass products to Inventory", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Inventory" }));
-
-      expect(screen.getByTestId("admin-inventory")).toHaveTextContent(
-        "3 inventory products"
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Inventory",
+        })
       );
+
+      expect(
+        screen.getByTestId("admin-inventory")
+      ).toHaveTextContent("3 inventory products");
     });
   });
 
@@ -1486,10 +1893,16 @@ describe("Admin", () => {
     it("should update stock through the Inventory component", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Inventory" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Inventory",
+        })
+      );
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Update Test Stock" })
+        screen.getByRole("button", {
+          name: "Update Test Stock",
+        })
       );
 
       const savedProducts = JSON.parse(
@@ -1503,13 +1916,21 @@ describe("Admin", () => {
     it("should show a success notice after updating inventory", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Inventory" }));
-
       fireEvent.click(
-        screen.getByRole("button", { name: "Update Test Stock" })
+        screen.getByRole("button", {
+          name: "Inventory",
+        })
       );
 
-      expect(screen.getByRole("status")).toHaveTextContent(
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Update Test Stock",
+        })
+      );
+
+      expect(
+        screen.getByRole("status")
+      ).toHaveTextContent(
         "HP Pavilion 15 stock updated successfully."
       );
     });
@@ -1517,26 +1938,42 @@ describe("Admin", () => {
     it("should save an inventory activity entry", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Inventory" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Inventory",
+        })
+      );
 
       fireEvent.click(
-        screen.getByRole("button", { name: "Update Test Stock" })
+        screen.getByRole("button", {
+          name: "Update Test Stock",
+        })
       );
 
       const activity = JSON.parse(
         localStorage.getItem(ACTIVITY_STORAGE_KEY)
       );
 
-      expect(activity[0].action).toBe("Stock adjusted (Test adjustment)");
+      expect(activity[0].action).toBe(
+        "Stock adjusted (Test adjustment)"
+      );
+
       expect(activity[0].productName).toBe("HP Pavilion 15");
     });
 
     it("should display an error when the inventory product cannot be found", () => {
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Inventory" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Inventory",
+        })
+      );
 
-      localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify([]));
+      localStorage.setItem(
+        PRODUCT_STORAGE_KEY,
+        JSON.stringify([])
+      );
 
       fireEvent(
         window,
@@ -1589,7 +2026,9 @@ describe("Admin", () => {
         screen.getByText("Updated Storage Laptop")
       ).toBeInTheDocument();
 
-      expect(screen.queryByText("HP Pavilion 15")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("HP Pavilion 15")
+      ).not.toBeInTheDocument();
     });
 
     it("should remove event listeners when the component unmounts", () => {
@@ -1616,12 +2055,20 @@ describe("Admin", () => {
 
   describe("empty and fallback data", () => {
     it("should render with an empty product catalogue", () => {
-      localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify([]));
+      localStorage.setItem(
+        PRODUCT_STORAGE_KEY,
+        JSON.stringify([])
+      );
 
       renderAdmin();
 
-      expect(screen.getByText("0 products found")).toBeInTheDocument();
-      expect(screen.getByText("No products found.")).toBeInTheDocument();
+      expect(
+        screen.getByText("0 products found")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByText("No products found.")
+      ).toBeInTheDocument();
     });
 
     it("should render with no orders", () => {
@@ -1642,7 +2089,8 @@ describe("Admin", () => {
       renderAdmin();
 
       expect(
-        screen.getByText("Total Orders")
+        screen
+          .getByText("Total Orders")
           .closest(".admin-stat-card")
       ).toHaveTextContent("0");
     });
@@ -1663,7 +2111,11 @@ describe("Admin", () => {
 
       renderAdmin();
 
-      fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Customers",
+        })
+      );
 
       expect(screen.getByText("Guest Customer")).toBeInTheDocument();
       expect(screen.getByText("guest@example.com")).toBeInTheDocument();

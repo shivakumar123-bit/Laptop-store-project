@@ -595,3 +595,54 @@
     padding: 0 10px;
   }
 }
+
+
+/* =========================
+   TIGHTER SEARCH-TO-NAV SPACING
+   Keep the search row and navigation row closer together.
+========================= */
+
+@media (min-width: 992px) {
+  .navbar-main {
+    min-height: 66px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .navbar-links {
+    min-height: 40px !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .navbar-links > a,
+  .category-nav > button {
+    padding-top: 9px !important;
+    padding-bottom: 9px !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  .navbar-main {
+    row-gap: 5px !important;
+    padding-top: 7px !important;
+    padding-bottom: 0 !important;
+  }
+
+  .navbar-links {
+    min-height: 40px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar-main {
+    row-gap: 8px !important;
+  }
+
+  .navbar-links {
+    margin-top: 0 !important;
+    padding-top: 2px !important;
+  }
+}

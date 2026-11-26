@@ -110,7 +110,7 @@ describe("ScrollToTop", () => {
     expect(window.scrollTo).toHaveBeenCalledWith({
       top: 0,
       left: 0,
-      behavior: "instant",
+      behavior: "auto",
     });
   });
 
@@ -214,7 +214,7 @@ describe("ScrollToTop", () => {
     expect(window.scrollTo).toHaveBeenLastCalledWith({
       top: 0,
       left: 0,
-      behavior: "instant",
+      behavior: "auto",
     });
 
     fireEvent.click(
@@ -226,7 +226,7 @@ describe("ScrollToTop", () => {
     expect(window.scrollTo).toHaveBeenLastCalledWith({
       top: 0,
       left: 0,
-      behavior: "instant",
+      behavior: "auto",
     });
   });
 

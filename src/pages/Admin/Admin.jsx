@@ -57,14 +57,15 @@ const readActivity = () => {
   }
 };
 
-function Admin() {
+function Admin({ onLogout }) {
   const store = useStore() || {};
   const orders = Array.isArray(store.orders) ? store.orders : [];
   const fileInputRef = useRef(null);
 
   const [products, setProducts] = useState(readSavedProducts);
   const [activity, setActivity] = useState(readActivity);
-  const [activeTab, setActiveTab] = useState("products");
+  const [activeTab, setActiveTab] = useState("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [stockFilter, setStockFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
@@ -72,6 +73,26 @@ function Admin() {
   const [formData, setFormData] = useState(emptyProduct);
   const [notice, setNotice] = useState("");
   const [imageError, setImageError] = useState("");
+
+  // Reset the Admin workspace to the top whenever a sidebar page is selected.
+  // This handles both document scrolling and independently scrollable containers.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+
+    [
+      document.querySelector(".admin-main"),
+      document.querySelector(".admin-dashboard"),
+      document.querySelector(".admin-content"),
+    ].forEach((container) => {
+      if (container) {
+        container.scrollTop = 0;
+        container.scrollLeft = 0;
+      }
+    });
+  }, [activeTab]);
 
   useEffect(() => {
     const refreshProducts = () => setProducts(readSavedProducts());
@@ -189,6 +210,15 @@ function Admin() {
   const outOfStockProducts = products.filter(
     (product) => Number(product.stockQuantity ?? 10) <= 0
   );
+
+  const categories = useMemo(() => {
+    const categoryMap = new Map();
+    products.forEach((product) => {
+      const category = String(product.category || "Uncategorized").trim();
+      categoryMap.set(category, (categoryMap.get(category) || 0) + 1);
+    });
+    return Array.from(categoryMap, ([name, count]) => ({ name, count }));
+  }, [products]);
 
   const filteredProducts = useMemo(() => {
     const search = searchTerm.toLowerCase().trim();
@@ -441,8 +471,67 @@ function Admin() {
     return { label: "In Stock", className: "in" };
   };
 
+  const navigationGroups = [
+    { label: "STORE", items: [["dashboard", "grid-1x2", "Overview"], ["products", "laptop", "Products"], ["categories", "tags", "Categories"], ["inventory", "boxes", "Inventory"]] },
+    { label: "MANAGEMENT", items: [["orders", "bag-check", "Orders"], ["customers", "people", "Customers"], ["messages", "envelope", "Contact Messages"], ["coupons", "ticket-perforated", "Coupons & Discounts"]] },
+    { label: "INSIGHTS", items: [["analytics", "graph-up-arrow", "Sales Analytics"], ["activity", "clock-history", "Recent Activity"]] },
+  ];
+
+  const activePageTitle = {
+    dashboard: "Dashboard Overview", products: "Product Management", categories: "Product Categories",
+    inventory: "Inventory Management", orders: "Order Management", customers: "Customer Management",
+    messages: "Contact Messages", coupons: "Coupons & Discounts", analytics: "Sales Analytics", activity: "Recent Activity",
+  }[activeTab] || "Admin Dashboard";
+
+  const selectAdminPage = (tab) => {
+    setActiveTab(tab);
+    setShowForm(false);
+    setSidebarOpen(false);
+  };
+
   return (
-    <div className="admin-dashboard">
+    <div className={`admin-shell ${sidebarOpen ? "sidebar-open" : ""}`}>
+      <aside className="admin-sidebar" aria-label="Admin navigation">
+        <div className="admin-sidebar-brand">
+          <span className="admin-brand-mark"><i className="bi bi-laptop" /></span>
+          <span><strong>LaptopHub</strong><small>ADMIN PANEL</small></span>
+          <button type="button" className="admin-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Close admin navigation"><i className="bi bi-x-lg" /></button>
+        </div>
+        <div className="admin-sidebar-profile">
+          <div className="admin-sidebar-avatar"><i className="bi bi-person-fill" /></div>
+          <div><strong>Administrator</strong><small>Store Manager</small></div>
+          <span className="admin-profile-online" />
+        </div>
+        <nav className="admin-sidebar-nav">
+          {navigationGroups.map((group) => (
+            <div className="admin-nav-group" key={group.label}>
+              <p className="admin-nav-label">{group.label}</p>
+              {group.items.map(([tab, icon, label]) => (
+                <button key={tab} type="button" className={`admin-nav-link ${activeTab === tab ? "active" : ""}`} onClick={() => selectAdminPage(tab)} aria-current={activeTab === tab ? "page" : undefined}>
+                  <i className={`bi bi-${icon}`} /><span>{label}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+        {onLogout && (
+          <button type="button" className="admin-nav-link admin-sidebar-logout" onClick={onLogout}>
+            <i className="bi bi-box-arrow-right" /><span>Logout</span>
+          </button>
+        )}
+        <div className="admin-sidebar-footer">
+          <div className="admin-sidebar-footer-icon"><i className="bi bi-shield-check" /></div>
+          <div><strong>Store protected</strong><small>Admin access enabled</small></div>
+        </div>
+      </aside>
+      <button type="button" className="admin-sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label="Close admin navigation" />
+      <main className="admin-main">
+      <div className="admin-dashboard">
+      <div className="admin-topbar">
+        <button type="button" className="admin-menu-toggle" onClick={() => setSidebarOpen(true)} aria-label="Open admin navigation" aria-expanded={sidebarOpen}><i className="bi bi-list" /></button>
+        <div className="admin-breadcrumb"><span>Admin</span><i className="bi bi-chevron-right" /><strong>{activePageTitle}</strong></div>
+        <span className="admin-topbar-status"><span /> System online</span>
+      </div>
       <div className="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
@@ -517,30 +606,32 @@ function Admin() {
         </div>
       </div>
 
-      <div className="admin-tabs">
-        {[
-          ["products", "Products"],
-          ["orders", "Orders"],
-          ["customers", "Customers"],
-          ["activity", "Recent Activity"],
-          ["messages", "Contact Messages"],
-          ["analytics", "Sales Analytics"],
-          ["inventory", "Inventory"],
-          ["coupons", "Coupons & Discounts"],
-        ].map(([tab, label]) => (
-          <button
-            key={tab}
-            type="button"
-            className={activeTab === tab ? "active" : ""}
-            onClick={() => {
-              setActiveTab(tab);
-              setShowForm(false);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+
+
+      {activeTab === "dashboard" && (
+        <section className="admin-section admin-overview-section">
+          <div className="admin-section-heading"><div><h2>Welcome to LaptopHub</h2><p>Here is a quick overview of your store performance.</p></div><button type="button" className="admin-primary-btn" onClick={() => selectAdminPage("products")}>Manage Products <i className="bi bi-arrow-right" /></button></div>
+          <div className="admin-overview-grid">
+            <button type="button" onClick={() => selectAdminPage("products")}><i className="bi bi-laptop" /><strong>{products.length}</strong><span>Products in catalogue</span></button>
+            <button type="button" onClick={() => selectAdminPage("orders")}><i className="bi bi-bag-check" /><strong>{orders.length}</strong><span>Customer orders</span></button>
+            <button type="button" onClick={() => selectAdminPage("customers")}><i className="bi bi-people" /><strong>{customers.length}</strong><span>Customers</span></button>
+            <button type="button" onClick={() => selectAdminPage("inventory")}><i className="bi bi-exclamation-triangle" /><strong>{lowStockProducts.length + outOfStockProducts.length}</strong><span>Stock alerts</span></button>
+          </div>
+          <div className="admin-overview-bottom">
+            <div><h3>Quick actions</h3><button type="button" onClick={() => { selectAdminPage("products"); openAddForm(); }}><i className="bi bi-plus-circle" /> Add a new product</button><button type="button" onClick={() => selectAdminPage("orders")}><i className="bi bi-box-seam" /> Review recent orders</button><button type="button" onClick={() => selectAdminPage("analytics")}><i className="bi bi-graph-up" /> View sales analytics</button></div>
+            <div><h3>Recent activity</h3>{activity.length ? activity.slice(0, 4).map((entry) => <p key={entry.id}><i className="bi bi-clock-history" /> <strong>{entry.action}</strong> — {entry.productName}</p>) : <p>No recent product activity yet.</p>}</div>
+          </div>
+        </section>
+      )}
+
+      {activeTab === "categories" && (
+        <section className="admin-section">
+          <div className="admin-section-heading"><div><h2>Product Categories</h2><p>Category summary based on products currently in your catalogue.</p></div><button type="button" className="admin-primary-btn" onClick={() => selectAdminPage("products")}>Manage Products</button></div>
+          <div className="admin-category-grid">
+            {categories.length ? categories.map((category) => <button type="button" key={category.name} onClick={() => { setSearchTerm(category.name); selectAdminPage("products"); }}><span><i className="bi bi-tag" /></span><strong>{category.name}</strong><small>{category.count} {category.count === 1 ? "product" : "products"}</small><i className="bi bi-arrow-up-right" /></button>) : <p className="admin-empty-state">No product categories available yet.</p>}
+          </div>
+        </section>
+      )}
 
       {activeTab === "messages" && <AdminContactMessages />}
 
@@ -1142,6 +1233,8 @@ function Admin() {
           )}
         </section>
       )}
+      </div>
+      </main>
     </div>
   );
 }

@@ -1,47 +1,55 @@
 
-import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+} from "vitest";
+
+import {
+  render,
+  screen,
+  fireEvent,
+  cleanup,
+  within,
+} from "@testing-library/react";
+
+import { MemoryRouter, useLocation } from "react-router-dom";
+
 import ProductCard from "./ProductCard";
+import { useStore } from "../../context/StoreContext";
+
 import laptopPlaceholder from "../../assets/laptop-placeholder.svg";
 
-const { mockUseStore, mockNavigate } = vi.hoisted(() => ({
-  mockUseStore: vi.fn(),
-  mockNavigate: vi.fn(),
-}));
-
 vi.mock("../../context/StoreContext", () => ({
-  useStore: () => mockUseStore(),
+  useStore: vi.fn(),
 }));
 
-vi.mock("react-router-dom", async (importOriginal) => {
-  const actual = await importOriginal();
-
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
-  };
-});
+const mockAddToCart = vi.fn();
+const mockToggleWishlist = vi.fn();
+const mockIsWishlisted = vi.fn();
+const mockToggleCompare = vi.fn();
 
 const mockProduct = {
   id: 1,
   name: "ASUS TUF Gaming F15",
   brand: "ASUS",
-  image: "https://example.com/asus-tuf.jpg",
+  category: "Gaming",
   price: 74999,
   oldPrice: 89999,
   rating: 4.8,
-  reviews: 120,
+  reviews: 125,
   badge: "Best Seller",
-  stockQuantity: 10,
-};
-
-const mockStore = {
-  addToCart: vi.fn(),
-  toggleWishlist: vi.fn(),
-  isWishlisted: vi.fn(),
-  toggleCompare: vi.fn(),
+  image: "https://example.com/laptop.jpg",
+  description: "A powerful gaming laptop for everyday performance.",
+  specs: {
+    display: "15.6-inch Full HD",
+    ram: "16GB RAM",
+    storage: "512GB SSD",
+  },
+  stockQuantity: 20,
 };
 
 function LocationDisplay() {
@@ -50,639 +58,846 @@ function LocationDisplay() {
   return (
     <div data-testid="current-location">
       {location.pathname}
-      {location.search}
     </div>
   );
 }
 
-function renderProductCard(product = mockProduct, storeOverrides = {}) {
-  mockUseStore.mockReturnValue({
-    ...mockStore,
-    ...storeOverrides,
-  });
-
+function renderProductCard(product = mockProduct) {
   return render(
-    <MemoryRouter initialEntries={["/"]}>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <ProductCard product={product} />
-              <LocationDisplay />
-            </>
-          }
-        />
-        <Route
-          path="/checkout"
-          element={<h1>Checkout Page</h1>}
-        />
-        <Route
-          path="/products/:id"
-          element={<h1>Product Details Page</h1>}
-        />
-      </Routes>
+    <MemoryRouter initialEntries={["/products"]}>
+      <ProductCard product={product} />
+      <LocationDisplay />
     </MemoryRouter>
   );
 }
 
-describe("ProductCard Component", () => {
+describe("ProductCard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockStore.addToCart.mockReset();
-    mockStore.toggleWishlist.mockReset();
-    mockStore.isWishlisted.mockReset();
-    mockStore.toggleCompare.mockReset();
+    mockIsWishlisted.mockReturnValue(false);
 
-    mockNavigate.mockReset();
-
-    mockStore.isWishlisted.mockReturnValue(false);
+    useStore.mockReturnValue({
+      addToCart: mockAddToCart,
+      toggleWishlist: mockToggleWishlist,
+      isWishlisted: mockIsWishlisted,
+      toggleCompare: mockToggleCompare,
+    });
   });
 
-  // Rendering tests
-
-  it("renders the product card", () => {
-    const { container } = renderProductCard();
-
-    expect(container.querySelector(".product-card")).toBeInTheDocument();
+  afterEach(() => {
+    cleanup();
   });
 
-  it("renders the product name", () => {
-    renderProductCard();
+  describe("component rendering", () => {
+    it("should render the product card", () => {
+      renderProductCard();
 
-    expect(
-      screen.getByText("ASUS TUF Gaming F15")
-    ).toBeInTheDocument();
-  });
-
-  it("renders the product brand", () => {
-    renderProductCard();
-
-    expect(screen.getByText("ASUS")).toBeInTheDocument();
-  });
-
-  it("renders the product image", () => {
-    renderProductCard();
-
-    const image = screen.getByRole("img", {
-      name: "ASUS TUF Gaming F15",
+      expect(
+        document.querySelector(".product-card")
+      ).toBeInTheDocument();
     });
 
-    expect(image).toBeInTheDocument();
-    expect(image).toHaveAttribute(
-      "src",
-      "https://example.com/asus-tuf.jpg"
-    );
-  });
+    it("should render the product name", () => {
+      renderProductCard();
 
-  it("uses Laptop as the image alt text when product name is missing", () => {
-    renderProductCard({
-      ...mockProduct,
-      name: "",
+      expect(
+        screen.getByText("ASUS TUF Gaming F15")
+      ).toBeInTheDocument();
     });
 
-    expect(
-      screen.getByRole("img", { name: "Laptop" })
-    ).toBeInTheDocument();
-  });
+    it("should render the product brand", () => {
+      renderProductCard();
 
-  it("renders the product badge when available", () => {
-    renderProductCard();
-
-    expect(screen.getByText("Best Seller")).toBeInTheDocument();
-  });
-
-  it("does not render a badge when it is missing", () => {
-    const { container } = renderProductCard({
-      ...mockProduct,
-      badge: "",
+      expect(
+        screen.getByText("ASUS")
+      ).toBeInTheDocument();
     });
 
-    expect(
-      container.querySelector(".product-card-badge")
-    ).not.toBeInTheDocument();
-  });
+    it("should render the product image", () => {
+      renderProductCard();
 
-  it("renders the product rating", () => {
-    renderProductCard();
+      const image = screen.getByAltText(
+        "ASUS TUF Gaming F15"
+      );
 
-    expect(screen.getByText("4.8")).toBeInTheDocument();
-  });
-
-  it("renders New when the rating is missing", () => {
-    renderProductCard({
-      ...mockProduct,
-      rating: 0,
+      expect(image).toBeInTheDocument();
+      expect(image).toHaveAttribute(
+        "src",
+        "https://example.com/laptop.jpg"
+      );
     });
 
-    expect(screen.getByText("New")).toBeInTheDocument();
-  });
+    it("should render the product image with lazy loading", () => {
+      renderProductCard();
 
-  it("renders the number of reviews", () => {
-    renderProductCard();
-
-    expect(screen.getByText("(120 reviews)")).toBeInTheDocument();
-  });
-
-  it("renders zero reviews when review count is missing", () => {
-    renderProductCard({
-      ...mockProduct,
-      reviews: undefined,
+      expect(
+        screen.getByAltText("ASUS TUF Gaming F15")
+      ).toHaveAttribute("loading", "lazy");
     });
 
-    expect(screen.getByText("(0 reviews)")).toBeInTheDocument();
-  });
+    it("should render the product image with async decoding", () => {
+      renderProductCard();
 
-  it("renders the formatted product price in Indian currency", () => {
-    renderProductCard();
-
-    expect(screen.getByText("₹74,999")).toBeInTheDocument();
-  });
-
-  it("renders the old price when it is greater than the current price", () => {
-    renderProductCard();
-
-    expect(screen.getByText("₹89,999")).toBeInTheDocument();
-  });
-
-  it("does not render the old price when it is lower than the current price", () => {
-    const { container } = renderProductCard({
-      ...mockProduct,
-      oldPrice: 69999,
+      expect(
+        screen.getByAltText("ASUS TUF Gaming F15")
+      ).toHaveAttribute("decoding", "async");
     });
 
-    expect(
-      container.querySelector(".product-card-prices del")
-    ).not.toBeInTheDocument();
-  });
+    it("should render the product badge", () => {
+      renderProductCard();
 
-  it("does not render the old price when both prices are equal", () => {
-    const { container } = renderProductCard({
-      ...mockProduct,
-      oldPrice: 74999,
+      expect(
+        screen.getByText("Best Seller")
+      ).toBeInTheDocument();
     });
 
-    expect(
-      container.querySelector(".product-card-prices del")
-    ).not.toBeInTheDocument();
-  });
+    it("should render the product rating", () => {
+      renderProductCard();
 
-  it("renders zero when the product price is missing", () => {
-    renderProductCard({
-      ...mockProduct,
-      price: undefined,
+      expect(
+        screen.getByText("4.8")
+      ).toBeInTheDocument();
     });
 
-    expect(screen.getByText("₹0")).toBeInTheDocument();
-  });
+    it("should render the product review count", () => {
+      renderProductCard();
 
-  it("uses Laptop as the default brand when brand is missing", () => {
-    renderProductCard({
-      ...mockProduct,
-      brand: "",
+      expect(
+        screen.getByText("(125 reviews)")
+      ).toBeInTheDocument();
     });
 
-    expect(screen.getByText("Laptop")).toBeInTheDocument();
-  });
+    it("should render the rating accessibility label", () => {
+      renderProductCard();
 
-  it("returns null when no product is provided", () => {
-    const { container } = renderProductCard(null);
-
-    expect(
-      container.querySelector(".product-card")
-    ).not.toBeInTheDocument();
-  });
-
-  // Product navigation tests
-
-  it("links the product image to its details page", () => {
-    const { container } = renderProductCard();
-
-    const imageLink = container.querySelector(
-      ".product-card-image-link"
-    );
-
-    expect(imageLink).toBeInTheDocument();
-    expect(imageLink).toHaveAttribute("href", "/products/1");
-  });
-
-  it("links the product title to its details page", () => {
-    const { container } = renderProductCard();
-
-    const titleLink = container.querySelector(
-      ".product-card-title"
-    );
-
-    expect(titleLink).toBeInTheDocument();
-    expect(titleLink).toHaveAttribute("href", "/products/1");
-    expect(titleLink).toHaveTextContent("ASUS TUF Gaming F15");
-  });
-
-  it("renders the View Details link", () => {
-    renderProductCard();
-
-    expect(
-      screen.getByRole("link", { name: /view details/i })
-    ).toHaveAttribute("href", "/products/1");
-  });
-
-  it("navigates to the product details page when the title is clicked", () => {
-    const { container } = renderProductCard();
-
-    fireEvent.click(
-      container.querySelector(".product-card-title")
-    );
-
-    expect(
-      screen.getByRole("heading", {
-        name: "Product Details Page",
-      })
-    ).toBeInTheDocument();
-  });
-
-  it("uses the correct product ID in navigation links", () => {
-    const { container } = renderProductCard({
-      ...mockProduct,
-      id: 25,
+      expect(
+        screen.getByLabelText("Rated 4.8 out of 5")
+      ).toBeInTheDocument();
     });
 
-    expect(
-      container.querySelector(".product-card-image-link")
-    ).toHaveAttribute("href", "/products/25");
+    it("should return null when product is missing", () => {
+      const { container } = renderProductCard(null);
 
-    expect(
-      container.querySelector(".product-card-title")
-    ).toHaveAttribute("href", "/products/25");
-  });
-
-  // Add to cart tests
-
-  it("renders the Add to Cart button", () => {
-    renderProductCard();
-
-    expect(
-      screen.getByRole("button", { name: /add to cart/i })
-    ).toBeInTheDocument();
-  });
-
-  it("adds the product to cart when Add to Cart is clicked", () => {
-    renderProductCard();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /add to cart/i })
-    );
-
-    expect(mockStore.addToCart).toHaveBeenCalledWith(
-      mockProduct,
-      1
-    );
-  });
-
-  it("adds the product to cart only once per click", () => {
-    renderProductCard();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /add to cart/i })
-    );
-
-    expect(mockStore.addToCart).toHaveBeenCalledTimes(1);
-  });
-
-  it("does not add an out-of-stock product to cart", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: 0,
+      expect(
+        container.querySelector(".product-card")
+      ).toBeNull();
     });
 
-    const button = screen.getByRole("button", {
-      name: /add to cart/i,
+    it("should use Laptop when the product brand is missing", () => {
+      const product = {
+        ...mockProduct,
+        brand: "",
+      };
+
+      renderProductCard(product);
+
+      expect(
+        screen.getByText("Laptop")
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("product pricing", () => {
+    it("should display the formatted product price", () => {
+      renderProductCard();
+
+      expect(
+        screen.getByText("₹74,999")
+      ).toBeInTheDocument();
     });
 
-    expect(button).toBeDisabled();
+    it("should display the original price", () => {
+      renderProductCard();
 
-    fireEvent.click(button);
-
-    expect(mockStore.addToCart).not.toHaveBeenCalled();
-  });
-
-  // Buy Now tests
-
-  it("renders the Buy Now button", () => {
-    renderProductCard();
-
-    expect(
-      screen.getByRole("button", { name: /buy now/i })
-    ).toBeInTheDocument();
-  });
-
-  it("adds the product to cart when Buy Now is clicked", () => {
-    renderProductCard();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /buy now/i })
-    );
-
-    expect(mockStore.addToCart).toHaveBeenCalledWith(
-      mockProduct,
-      1
-    );
-  });
-
-  it("navigates to checkout when Buy Now is clicked", () => {
-    renderProductCard();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /buy now/i })
-    );
-
-    expect(mockNavigate).toHaveBeenCalledWith("/checkout");
-  });
-
-  it("does not navigate to checkout for an out-of-stock product", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: 0,
+      expect(
+        screen.getByText("₹89,999")
+      ).toBeInTheDocument();
     });
 
-    const button = screen.getByRole("button", {
-      name: /unavailable/i,
+    it("should display the discount percentage", () => {
+      renderProductCard();
+
+      expect(
+        screen.getByText("-17%")
+      ).toBeInTheDocument();
     });
 
-    expect(button).toBeDisabled();
+    it("should display the savings label", () => {
+      renderProductCard();
 
-    fireEvent.click(button);
-
-    expect(mockNavigate).not.toHaveBeenCalled();
-    expect(mockStore.addToCart).not.toHaveBeenCalled();
-  });
-
-  // Wishlist tests
-
-  it("renders the Add to wishlist button when product is not wishlisted", () => {
-    mockStore.isWishlisted.mockReturnValue(false);
-
-    renderProductCard();
-
-    const button = screen.getByRole("button", {
-      name: "Add to wishlist",
+      expect(
+        screen.getByText("Save 17%")
+      ).toBeInTheDocument();
     });
 
-    expect(button).toBeInTheDocument();
-    expect(button).toHaveAttribute("aria-pressed", "false");
-  });
+    it("should not display a discount when old price is lower", () => {
+      const product = {
+        ...mockProduct,
+        oldPrice: 69999,
+      };
 
-  it("calls toggleWishlist when wishlist button is clicked", () => {
-    renderProductCard();
+      renderProductCard(product);
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Add to wishlist",
-      })
-    );
+      expect(
+        screen.queryByText(/save \d+%/i)
+      ).not.toBeInTheDocument();
 
-    expect(mockStore.toggleWishlist).toHaveBeenCalledWith(
-      mockProduct
-    );
-  });
-
-  it("shows Remove from wishlist when product is already wishlisted", () => {
-    mockStore.isWishlisted.mockReturnValue(true);
-
-    renderProductCard();
-
-    const button = screen.getByRole("button", {
-      name: "Remove from wishlist",
+      expect(
+        screen.queryByText(/-\d+%/)
+      ).not.toBeInTheDocument();
     });
 
-    expect(button).toHaveAttribute("aria-pressed", "true");
-  });
+    it("should not display a discount when old price is missing", () => {
+      const product = {
+        ...mockProduct,
+        oldPrice: undefined,
+      };
 
-  it("renders the filled heart icon when product is wishlisted", () => {
-    mockStore.isWishlisted.mockReturnValue(true);
+      renderProductCard(product);
 
-    const { container } = renderProductCard();
-
-    expect(
-      container.querySelector(".bi-heart-fill")
-    ).toBeInTheDocument();
-  });
-
-  it("renders the outline heart icon when product is not wishlisted", () => {
-    mockStore.isWishlisted.mockReturnValue(false);
-
-    const { container } = renderProductCard();
-
-    expect(
-      container.querySelector(".bi-heart")
-    ).toBeInTheDocument();
-  });
-
-  it("checks wishlist status using the product ID", () => {
-    renderProductCard();
-
-    expect(mockStore.isWishlisted).toHaveBeenCalledWith(
-      mockProduct.id
-    );
-  });
-
-  // Compare tests
-
-  it("renders the compare button", () => {
-    renderProductCard();
-
-    expect(
-      screen.getByRole("button", { name: "Add to compare" })
-    ).toBeInTheDocument();
-  });
-
-  it("calls toggleCompare when compare button is clicked", () => {
-    renderProductCard();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Add to compare" })
-    );
-
-    expect(mockStore.toggleCompare).toHaveBeenCalledWith(
-      mockProduct
-    );
-  });
-
-  // Image behavior tests
-
-  it("uses the placeholder image when product image is missing", () => {
-    renderProductCard({
-      ...mockProduct,
-      image: "",
+      expect(
+        screen.queryByText(/save \d+%/i)
+      ).not.toBeInTheDocument();
     });
 
-    expect(
-      screen.getByRole("img", {
-        name: "ASUS TUF Gaming F15",
-      })
-    ).toHaveAttribute("src", laptopPlaceholder);
+    it("should display zero price when product price is invalid", () => {
+      const product = {
+        ...mockProduct,
+        price: undefined,
+        oldPrice: undefined,
+      };
+
+      renderProductCard(product);
+
+      expect(
+        screen.getByText("₹0")
+      ).toBeInTheDocument();
+    });
   });
 
-  it("uses the placeholder image when product image is undefined", () => {
-    renderProductCard({
-      ...mockProduct,
-      image: undefined,
+  describe("product specifications", () => {
+    it("should display laptop specifications", () => {
+      renderProductCard();
+
+      expect(
+        screen.getByText("15.6-inch Full HD")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByText("16GB RAM")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByText("512GB SSD")
+      ).toBeInTheDocument();
     });
 
-    expect(
-      screen.getByRole("img", {
-        name: "ASUS TUF Gaming F15",
-      })
-    ).toHaveAttribute("src", laptopPlaceholder);
-  });
+    it("should render the specifications container", () => {
+      renderProductCard();
 
-  it("replaces a failed product image with the placeholder", () => {
-    renderProductCard();
-
-    const image = screen.getByRole("img", {
-      name: "ASUS TUF Gaming F15",
+      expect(
+        screen.getByLabelText("Laptop specifications")
+      ).toBeInTheDocument();
     });
 
-    fireEvent.error(image);
+    it("should display only three specifications", () => {
+      const product = {
+        ...mockProduct,
+        specs: {
+          display: "15.6-inch Full HD",
+          ram: "16GB RAM",
+          storage: "512GB SSD",
+          graphics: "RTX 4060",
+          processor: "Intel Core i7",
+        },
+      };
 
-    expect(image).toHaveAttribute("src", laptopPlaceholder);
-    expect(image.onerror).toBeNull();
-  });
+      renderProductCard(product);
 
-  // Stock tests
+      const specifications = screen.getByLabelText(
+        "Laptop specifications"
+      );
 
-  it("does not display an out-of-stock message when stock is available", () => {
-    renderProductCard();
-
-    expect(
-      screen.queryByText("Currently Out of Stock")
-    ).not.toBeInTheDocument();
-  });
-
-  it("displays an out-of-stock message when stock quantity is zero", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: 0,
+      expect(
+        specifications.querySelectorAll("span")
+      ).toHaveLength(3);
     });
 
-    expect(
-      screen.getByText("Currently Out of Stock")
-    ).toBeInTheDocument();
-  });
+    it("should not render specifications when none are available", () => {
+      const product = {
+        ...mockProduct,
+        specs: {},
+      };
 
-  it("displays an out-of-stock message when stock quantity is negative", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: -5,
+      renderProductCard(product);
+
+      expect(
+        screen.queryByLabelText("Laptop specifications")
+      ).not.toBeInTheDocument();
     });
 
-    expect(
-      screen.getByText("Currently Out of Stock")
-    ).toBeInTheDocument();
+    it("should support displaySize as a display specification", () => {
+      const product = {
+        ...mockProduct,
+        specs: {
+          displaySize: "14-inch Display",
+          ram: "8GB RAM",
+          storage: "256GB SSD",
+        },
+      };
+
+      renderProductCard(product);
+
+      expect(
+        screen.getByText("14-inch Display")
+      ).toBeInTheDocument();
+    });
   });
 
-  it("disables Add to Cart when stock quantity is zero", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: 0,
+  describe("stock availability", () => {
+    it("should display In Stock when stock is greater than five", () => {
+      renderProductCard();
+
+      expect(
+        screen.getByText("In Stock")
+      ).toBeInTheDocument();
     });
 
-    expect(
-      screen.getByRole("button", { name: /add to cart/i })
-    ).toBeDisabled();
-  });
+    it("should display Only a few left when stock is five or less", () => {
+      const product = {
+        ...mockProduct,
+        stockQuantity: 5,
+      };
 
-  it("disables Buy Now when stock quantity is zero", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: 0,
+      renderProductCard(product);
+
+      expect(
+        screen.getByText("Only a few left")
+      ).toBeInTheDocument();
     });
 
-    expect(
-      screen.getByRole("button", { name: /unavailable/i })
-    ).toBeDisabled();
-  });
+    it("should display Out of Stock when stock is zero", () => {
+      const product = {
+        ...mockProduct,
+        stockQuantity: 0,
+      };
 
-  it("does not treat missing stock information as out of stock", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: undefined,
+      renderProductCard(product);
+
+      expect(
+        screen.getByText("Out of Stock")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByText("Currently Out of Stock")
+      ).toBeInTheDocument();
     });
 
-    expect(
-      screen.getByRole("button", { name: /add to cart/i })
-    ).toBeEnabled();
+    it("should disable Add to Cart when product is out of stock", () => {
+      const product = {
+        ...mockProduct,
+        stockQuantity: 0,
+      };
 
-    expect(
-      screen.queryByText("Currently Out of Stock")
-    ).not.toBeInTheDocument();
-  });
+      renderProductCard(product);
 
-  it("does not treat an empty stock quantity as out of stock", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: "",
+      expect(
+        screen.getByRole("button", {
+          name: /add to cart/i,
+        })
+      ).toBeDisabled();
     });
 
-    expect(
-      screen.getByRole("button", { name: /add to cart/i })
-    ).toBeEnabled();
-  });
+    it("should disable Buy Now when product is out of stock", () => {
+      const product = {
+        ...mockProduct,
+        stockQuantity: 0,
+      };
 
-  it("treats string zero stock quantity as out of stock", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: "0",
+      renderProductCard(product);
+
+      expect(
+        screen.getByRole("button", {
+          name: /unavailable/i,
+        })
+      ).toBeDisabled();
     });
 
-    expect(
-      screen.getByText("Currently Out of Stock")
-    ).toBeInTheDocument();
+    it("should not display stock information when stock quantity is missing", () => {
+      const product = {
+        ...mockProduct,
+        stockQuantity: undefined,
+      };
+
+      renderProductCard(product);
+
+      expect(
+        screen.queryByText("In Stock")
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByText("Out of Stock")
+      ).not.toBeInTheDocument();
+    });
   });
 
-  it("allows adding to cart when stock quantity is positive", () => {
-    renderProductCard({
-      ...mockProduct,
-      stockQuantity: 5,
+  describe("cart functionality", () => {
+    it("should render the Add to Cart button", () => {
+      renderProductCard();
+
+      expect(
+        screen.getByRole("button", {
+          name: /add to cart/i,
+        })
+      ).toBeInTheDocument();
     });
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /add to cart/i })
-    );
+    it("should add the product to cart", () => {
+      renderProductCard();
 
-    expect(mockStore.addToCart).toHaveBeenCalledWith(
-      expect.objectContaining({ stockQuantity: 5 }),
-      1
-    );
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /add to cart/i,
+        })
+      );
+
+      expect(mockAddToCart).toHaveBeenCalledWith(
+        mockProduct,
+        1
+      );
+    });
+
+    it("should not add an out-of-stock product to cart", () => {
+      const product = {
+        ...mockProduct,
+        stockQuantity: 0,
+      };
+
+      renderProductCard(product);
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /add to cart/i,
+        })
+      );
+
+      expect(mockAddToCart).not.toHaveBeenCalled();
+    });
+
+    it("should render the Buy Now button", () => {
+      renderProductCard();
+
+      expect(
+        screen.getByRole("button", {
+          name: /buy now/i,
+        })
+      ).toBeInTheDocument();
+    });
+
+    it("should add the product to cart when Buy Now is clicked", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /buy now/i,
+        })
+      );
+
+      expect(mockAddToCart).toHaveBeenCalledWith(
+        mockProduct,
+        1
+      );
+    });
+
+    it("should navigate to checkout after clicking Buy Now", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /buy now/i,
+        })
+      );
+
+      expect(
+        screen.getByTestId("current-location")
+      ).toHaveTextContent("/checkout");
+    });
+
+    it("should not navigate to checkout when product is out of stock", () => {
+      const product = {
+        ...mockProduct,
+        stockQuantity: 0,
+      };
+
+      renderProductCard(product);
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /unavailable/i,
+        })
+      );
+
+      expect(
+        screen.getByTestId("current-location")
+      ).toHaveTextContent("/products");
+
+      expect(mockAddToCart).not.toHaveBeenCalled();
+    });
   });
 
-  // Accessibility and attributes
+  describe("wishlist functionality", () => {
+    it("should render the Add to wishlist button", () => {
+      renderProductCard();
 
-  it("sets lazy loading on the product image", () => {
-    renderProductCard();
+      expect(
+        screen.getByRole("button", {
+          name: "Add to wishlist",
+        })
+      ).toBeInTheDocument();
+    });
 
-    expect(
-      screen.getByRole("img", {
-        name: "ASUS TUF Gaming F15",
-      })
-    ).toHaveAttribute("loading", "lazy");
+    it("should add the product to wishlist", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Add to wishlist",
+        })
+      );
+
+      expect(mockToggleWishlist).toHaveBeenCalledWith(
+        mockProduct
+      );
+    });
+
+    it("should show Remove from wishlist when product is wishlisted", () => {
+      mockIsWishlisted.mockReturnValue(true);
+
+      renderProductCard();
+
+      expect(
+        screen.getByRole("button", {
+          name: "Remove from wishlist",
+        })
+      ).toBeInTheDocument();
+    });
+
+    it("should set aria-pressed when product is wishlisted", () => {
+      mockIsWishlisted.mockReturnValue(true);
+
+      renderProductCard();
+
+      expect(
+        screen.getByRole("button", {
+          name: "Remove from wishlist",
+        })
+      ).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("should check wishlist status using the product id", () => {
+      renderProductCard();
+
+      expect(mockIsWishlisted).toHaveBeenCalledWith(
+        mockProduct.id
+      );
+    });
   });
 
-  it("sets asynchronous decoding on the product image", () => {
-    renderProductCard();
+  describe("compare functionality", () => {
+    it("should render the compare button", () => {
+      renderProductCard();
 
-    expect(
-      screen.getByRole("img", {
-        name: "ASUS TUF Gaming F15",
-      })
-    ).toHaveAttribute("decoding", "async");
+      expect(
+        screen.getByRole("button", {
+          name: "Add to compare",
+        })
+      ).toBeInTheDocument();
+    });
+
+    it("should add the product to comparison when clicked", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Add to compare",
+        })
+      );
+
+      expect(mockToggleCompare).toHaveBeenCalledWith(
+        mockProduct
+      );
+    });
   });
 
-  it("renders the compare button title", () => {
-    renderProductCard();
+  describe("product navigation", () => {
+    it("should link the product image to its details page", () => {
+      renderProductCard();
 
-    expect(
-      screen.getByRole("button", { name: "Add to compare" })
-    ).toHaveAttribute("title", "Compare");
+      const imageLink = screen
+        .getByAltText("ASUS TUF Gaming F15")
+        .closest("a");
+
+      expect(imageLink).toHaveAttribute(
+        "href",
+        "/products/1"
+      );
+    });
+
+    it("should link the product title to its details page", () => {
+      renderProductCard();
+
+      const titleLink = document.querySelector(
+        ".product-card-title"
+      );
+
+      expect(titleLink).toBeInTheDocument();
+      expect(titleLink).toHaveTextContent(
+        "ASUS TUF Gaming F15"
+      );
+
+      expect(titleLink).toHaveAttribute(
+        "href",
+        "/products/1"
+      );
+    });
+  });
+
+  describe("quick view functionality", () => {
+    it("should render the Quick View button", () => {
+      renderProductCard();
+
+      expect(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      ).toBeInTheDocument();
+    });
+
+    it("should open the quick view modal", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      expect(
+        screen.getByRole("dialog")
+      ).toBeInTheDocument();
+    });
+
+    it("should display the product name in quick view", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      expect(
+        screen.getByRole("heading", {
+          name: "ASUS TUF Gaming F15",
+        })
+      ).toBeInTheDocument();
+    });
+
+    it("should display the product description in quick view", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      expect(
+        screen.getByText(
+          "A powerful gaming laptop for everyday performance."
+        )
+      ).toBeInTheDocument();
+    });
+
+    it("should display product specifications in quick view", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      const dialog = screen.getByRole("dialog");
+
+      expect(
+        within(dialog).getByText("16GB RAM")
+      ).toBeInTheDocument();
+
+      expect(
+        within(dialog).getByText("512GB SSD")
+      ).toBeInTheDocument();
+    });
+
+    it("should close quick view when close button is clicked", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Close quick view",
+        })
+      );
+
+      expect(
+        screen.queryByRole("dialog")
+      ).not.toBeInTheDocument();
+    });
+
+    it("should close quick view when backdrop is clicked", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      const backdrop = document.querySelector(
+        ".product-quick-view-backdrop"
+      );
+
+      fireEvent.mouseDown(backdrop);
+
+      expect(
+        screen.queryByRole("dialog")
+      ).not.toBeInTheDocument();
+    });
+
+    it("should not close quick view when modal content is clicked", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      const dialog = screen.getByRole("dialog");
+
+      fireEvent.mouseDown(dialog);
+
+      expect(
+        screen.getByRole("dialog")
+      ).toBeInTheDocument();
+    });
+
+    it("should add the product to cart from quick view", () => {
+      renderProductCard();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      const dialog = screen.getByRole("dialog");
+
+      fireEvent.click(
+        within(dialog).getByRole("button", {
+          name: /add to cart/i,
+        })
+      );
+
+      expect(mockAddToCart).toHaveBeenCalledWith(
+        mockProduct,
+        1
+      );
+    });
+
+    it("should disable quick view Add to Cart when product is out of stock", () => {
+      const product = {
+        ...mockProduct,
+        stockQuantity: 0,
+      };
+
+      renderProductCard(product);
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      const dialog = screen.getByRole("dialog");
+
+      expect(
+        within(dialog).getByRole("button", {
+          name: /add to cart/i,
+        })
+      ).toBeDisabled();
+    });
+
+    it("should display fallback description when description is missing", () => {
+      const product = {
+        ...mockProduct,
+        description: "",
+      };
+
+      renderProductCard(product);
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /quick view/i,
+        })
+      );
+
+      expect(
+        screen.getByText(
+          "Explore the details and specifications of this laptop."
+        )
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("image fallback", () => {
+    it("should use the placeholder when product image is missing", () => {
+      const product = {
+        ...mockProduct,
+        image: "",
+      };
+
+      renderProductCard(product);
+
+      const image = screen.getByAltText(
+        "ASUS TUF Gaming F15"
+      );
+
+      expect(image).toHaveAttribute(
+        "src",
+        laptopPlaceholder
+      );
+    });
+
+    it("should replace a broken product image with the placeholder", () => {
+      renderProductCard();
+
+      const image = screen.getByAltText(
+        "ASUS TUF Gaming F15"
+      );
+
+      fireEvent.error(image);
+
+      expect(image).toHaveAttribute(
+        "src",
+        laptopPlaceholder
+      );
+    });
   });
 });

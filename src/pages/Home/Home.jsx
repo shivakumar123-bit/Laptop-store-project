@@ -52,17 +52,18 @@ function Home() {
     return () => clearInterval(timer);
   }, []);
 
-  const featuredProducts = products.filter(
-    (product) => product.featured
-  );
+  // Homepage sections are limited to four products each.
+  const featuredProducts = products
+    .filter((product) => product.featured)
+    .slice(0, 4);
 
-  const trendingProducts = products.filter(
-    (product) => product.trending
-  );
+  const trendingProducts = products
+    .filter((product) => product.trending)
+    .slice(0, 4);
 
-  const flashProducts = products.filter(
-    (product) => product.flashSale
-  );
+  const flashProducts = products
+    .filter((product) => product.flashSale)
+    .slice(0, 4);
 
   const formatTime = (value) => String(value).padStart(2, "0");
 
@@ -81,7 +82,6 @@ function Home() {
       {/* Hero Section */}
       <section className="hero-section">
         <div className="container hero-content">
-
           <div className="hero-text">
             <span className="hero-label">
               <i className="bi bi-lightning-charge-fill"></i>
@@ -147,14 +147,12 @@ function Home() {
               </div>
             </div>
           </div>
-
         </div>
       </section>
 
       {/* Benefits Section */}
       <section className="benefits-section">
         <div className="container benefits-grid">
-
           <div>
             <i className="bi bi-truck"></i>
             <span>
@@ -186,14 +184,12 @@ function Home() {
               <small>We're here to help</small>
             </span>
           </div>
-
         </div>
       </section>
 
       {/* Categories Section */}
       <section className="home-section categories-section">
         <div className="container">
-
           <div className="section-heading">
             <div>
               <span className="section-eyebrow">
@@ -224,7 +220,6 @@ function Home() {
                 </div>
 
                 <h3>{category.name} Laptops</h3>
-
                 <p>{category.description}</p>
 
                 <span>
@@ -233,14 +228,12 @@ function Home() {
               </Link>
             ))}
           </div>
-
         </div>
       </section>
 
       {/* Featured Products */}
       <section className="home-section featured-section">
         <div className="container">
-
           <div className="section-heading">
             <div>
               <span className="section-eyebrow">
@@ -267,14 +260,12 @@ function Home() {
               />
             ))}
           </div>
-
         </div>
       </section>
 
       {/* Flash Sale */}
       <section className="flash-section">
         <div className="container">
-
           <div className="flash-heading">
             <div>
               <span>
@@ -324,14 +315,12 @@ function Home() {
               Explore All Deals
             </Link>
           </div>
-
         </div>
       </section>
 
       {/* Promotional Banner */}
       <section className="promo-section">
         <div className="container">
-
           <div className="promo-banner">
             <div>
               <span>UPGRADE YOUR SETUP</span>
@@ -353,14 +342,12 @@ function Home() {
               loading="lazy"
             />
           </div>
-
         </div>
       </section>
 
       {/* Trending Products */}
       <section className="home-section trending-section">
         <div className="container">
-
           <div className="section-heading">
             <div>
               <span className="section-eyebrow">
@@ -387,14 +374,12 @@ function Home() {
               />
             ))}
           </div>
-
         </div>
       </section>
 
       {/* Newsletter Section */}
       <section className="newsletter-section">
         <div className="container">
-
           <div className="newsletter-box">
             <div>
               <span>STAY UPDATED</span>
@@ -429,7 +414,6 @@ function Home() {
               )}
             </form>
           </div>
-
         </div>
       </section>
 

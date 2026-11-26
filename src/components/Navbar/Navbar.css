@@ -1,8 +1,13 @@
+
+/* =========================
+   HEADER
+========================= */
+
 .site-header {
-  background: #fff;
   position: sticky;
   top: 0;
   z-index: 1000;
+  background: #ffffff;
   box-shadow: 0 2px 12px rgba(16, 28, 58, 0.07);
 }
 
@@ -14,6 +19,10 @@
   gap: 25px;
 }
 
+/* =========================
+   BRAND LOGO
+========================= */
+
 .brand-logo {
   display: flex;
   align-items: center;
@@ -23,6 +32,7 @@
   font-size: 25px;
   font-weight: 800;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand-logo > span:last-child {
@@ -35,9 +45,24 @@
   font-size: 30px;
 }
 
+/* =========================
+   SEARCH WRAPPER
+========================= */
+
+.navbar-search-wrapper {
+  position: relative;
+  z-index: 1001;
+  flex: 1 1 300px;
+  min-width: 180px;
+  max-width: 520px;
+}
+
+/* =========================
+   SEARCH FORM
+========================= */
+
 .navbar-search {
-  flex: 1;
-  max-width: 480px;
+  width: 100%;
   height: 44px;
   display: flex;
   align-items: center;
@@ -50,29 +75,38 @@
 }
 
 .navbar-search > i {
+  flex-shrink: 0;
   color: #6b7280;
 }
 
 .navbar-search input {
   flex: 1;
+  width: 100%;
   min-width: 0;
   border: 0;
   outline: 0;
   background: transparent;
 }
 
-.navbar-search button {
+.navbar-search button[type="submit"] {
   height: 100%;
+  flex-shrink: 0;
   border: 0;
   padding: 0 17px;
   background: #155eef;
-  color: #fff;
+  color: #ffffff;
+  cursor: pointer;
 }
+
+/* =========================
+   NAVBAR ACTIONS
+========================= */
 
 .navbar-actions {
   display: flex;
   align-items: center;
   gap: 20px;
+  flex-shrink: 0;
 }
 
 .nav-action {
@@ -101,20 +135,191 @@
   height: 17px;
   border-radius: 20px;
   background: #e63946;
-  color: #fff;
+  color: #ffffff;
   font-size: 10px;
   display: grid;
   place-items: center;
 }
 
+/* =========================
+   LOGIN
+========================= */
+
 .login-link {
   text-decoration: none;
   background: #155eef;
-  color: #fff;
+  color: #ffffff;
   padding: 10px 15px;
   border-radius: 7px;
   white-space: nowrap;
 }
+
+.login-link:hover {
+  background: #104bc4;
+  color: #ffffff;
+}
+
+/* =========================
+   PROFILE BUTTON
+========================= */
+
+.profile-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.profile-nav-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: #27334c;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.profile-nav-button:hover .profile-avatar {
+  background: #104bc4;
+}
+
+/* =========================
+   PROFILE AVATAR
+========================= */
+
+.profile-avatar {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  max-width: 36px;
+  max-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f1f4f9;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.profile-avatar-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  border-radius: 50%;
+}
+
+/* =========================
+   PROFILE DROPDOWN ARROW
+========================= */
+
+.profile-chevron {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 0;
+  padding: 0;
+  color: #27334c;
+  font-size: 10px;
+  line-height: 10px;
+  text-align: center;
+  transition: transform 0.2s ease;
+}
+
+/* =========================
+   PROFILE DROPDOWN
+========================= */
+
+.profile-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 235px;
+  margin: 0 !important;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(16, 28, 58, 0.15);
+  z-index: 1100;
+}
+
+.profile-dropdown-user {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid #edf0f5;
+  overflow: hidden;
+}
+
+.profile-dropdown-user strong {
+  color: #172b46;
+  font-size: 14px;
+}
+
+.profile-dropdown-user small {
+  color: #788494;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.profile-dropdown a,
+.profile-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #27334c;
+  text-decoration: none;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.profile-dropdown a:hover,
+.profile-dropdown button:hover {
+  background: #f0f5ff;
+  color: #155eef;
+}
+
+.profile-dropdown button {
+  color: #d43838;
+}
+
+.profile-dropdown button:hover {
+  background: #fff1f1;
+  color: #c62828;
+}
+
+.profile-dropdown i {
+  font-size: 16px;
+}
+
+/* =========================
+   NAVBAR LINKS
+========================= */
 
 .navbar-links {
   min-height: 48px;
@@ -133,6 +338,7 @@
   background: none;
   border: none;
   padding: 13px 0;
+  cursor: pointer;
 }
 
 .navbar-links > a.active,
@@ -140,6 +346,10 @@
 .category-nav > button:hover {
   color: #155eef;
 }
+
+/* =========================
+   CATEGORY DROPDOWN
+========================= */
 
 .category-nav {
   position: relative;
@@ -156,12 +366,13 @@
   left: -15px;
   min-width: 190px;
   padding: 8px;
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #e5eaf2;
   border-radius: 9px;
   box-shadow: 0 10px 25px rgba(16, 28, 58, 0.12);
   display: flex;
   flex-direction: column;
+  z-index: 1050;
 }
 
 .category-dropdown button {
@@ -171,6 +382,7 @@
   border: none;
   border-radius: 5px;
   color: #27334c;
+  cursor: pointer;
 }
 
 .category-dropdown button:hover {
@@ -178,25 +390,49 @@
   color: #155eef;
 }
 
+/* =========================
+   MOBILE MENU BUTTON
+========================= */
+
 .mobile-menu-btn {
   display: none;
   background: transparent;
   border: 0;
   color: #101c3a;
   font-size: 27px;
+  cursor: pointer;
 }
 
-@media (max-width: 991px) {
+/* =========================
+   TABLET RESPONSIVE
+   768px - 991px
+========================= */
+
+@media (min-width: 768px) and (max-width: 991px) {
   .navbar-main {
+    display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
     gap: 12px;
     padding: 12px 0;
   }
 
-  .navbar-search {
+  .brand-logo {
+    order: 1;
+  }
+
+  .navbar-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 16px;
+  }
+
+  .navbar-search-wrapper {
     order: 3;
-    max-width: 100%;
-    flex-basis: 100%;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
   }
 
   .navbar-links {
@@ -204,17 +440,29 @@
   }
 }
 
+/* =========================
+   MOBILE RESPONSIVE
+   Below 768px
+========================= */
+
 @media (max-width: 767px) {
   .navbar-main {
-    min-height: 68px;
-    flex-wrap: nowrap;
+    min-height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
   }
 
   .brand-logo {
+    order: 1;
     font-size: 22px;
   }
 
   .navbar-actions {
+    order: 2;
     margin-left: auto;
     gap: 13px;
   }
@@ -224,19 +472,67 @@
     display: none;
   }
 
+  .profile-nav-name {
+    display: none;
+  }
+
+  .profile-nav-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .profile-avatar {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+
+  .profile-avatar-image {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .profile-chevron {
+    display: block;
+    height: 10px;
+    margin: 0;
+    padding: 0;
+    line-height: 10px;
+  }
+
   .mobile-menu-btn {
     display: block;
+    order: 3;
+    flex-shrink: 0;
+  }
+
+  /* Search now occupies its own normal layout row */
+  .navbar-search-wrapper {
+    position: relative;
+    top: auto;
+    left: auto;
+    order: 4;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
   }
 
   .navbar-search {
-    order: initial;
-    flex-basis: auto;
-    height: 39px;
-    max-width: none;
+    width: 100%;
+    height: 42px;
   }
 
-  .navbar-search button {
-    padding: 0 10px;
+  .navbar-search button[type="submit"] {
+    padding: 0 12px;
   }
 
   .navbar-links {
@@ -266,11 +562,21 @@
     background: #f4f7fc;
     margin-bottom: 8px;
   }
+
+  .profile-dropdown {
+    right: -5px;
+  }
 }
+
+/* =========================
+   SMALL MOBILE
+   480px and below
+========================= */
 
 @media (max-width: 480px) {
   .navbar-main {
-    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 0;
   }
 
   .brand-logo {
@@ -282,7 +588,10 @@
   }
 
   .navbar-search {
-    flex-basis: 100%;
-    order: 3;
+    height: 40px;
+  }
+
+  .navbar-search button[type="submit"] {
+    padding: 0 10px;
   }
 }

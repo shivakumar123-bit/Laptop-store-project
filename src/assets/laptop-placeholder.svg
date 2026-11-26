@@ -1,0 +1,12 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+  <rect width="600" height="400" rx="18" fill="#f1f4fa"/>
+  <circle cx="300" cy="170" r="112" fill="#e3eaff"/>
+  <g fill="none" stroke="#3155d9" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="205" y="100" width="190" height="130" rx="10"/>
+    <path d="M175 260h250l-20 22H195z"/>
+    <path d="M270 260h60"/>
+  </g>
+  <text x="300" y="330" text-anchor="middle" fill="#172d68" font-family="Arial, sans-serif" font-size="25" font-weight="700">LaptopHub</text>
+  <text x="300" y="360" text-anchor="middle" fill="#778196" font-family="Arial, sans-serif" font-size="16">Image unavailable</text>
+</svg>

@@ -1,0 +1,141 @@
+.pd-buy-now-bar {
+  position: fixed;
+  z-index: 1000;
+  right: 24px;
+  bottom: 22px;
+  left: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+
+  width: min(680px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 12px 16px;
+
+  border: 1px solid #e5eaf2;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(20, 35, 70, 0.18);
+}
+
+.pd-buy-now-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pd-buy-now-product img {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #f7f9fc;
+  object-fit: contain;
+}
+
+.pd-buy-now-product div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.pd-buy-now-product strong {
+  overflow: hidden;
+  max-width: 350px;
+  color: #172d68;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pd-buy-now-product span {
+  color: #3155d9;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.pd-buy-now-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 140px;
+  min-height: 44px;
+  padding: 10px 18px;
+
+  border: 0;
+  border-radius: 8px;
+  background: #3155d9;
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.pd-buy-now-button:hover:not(:disabled) {
+  background: #2444bd;
+  transform: translateY(-1px);
+}
+
+.pd-buy-now-button:disabled {
+  cursor: not-allowed;
+  background: #aeb7c8;
+}
+
+.pd-buy-now-button:focus-visible {
+  outline: 3px solid rgba(49, 85, 217, 0.3);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .pd-buy-now-bar {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: calc(100% - 20px);
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .pd-buy-now-product {
+    gap: 8px;
+  }
+
+  .pd-buy-now-product img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .pd-buy-now-product strong {
+    max-width: 145px;
+    font-size: 12px;
+  }
+
+  .pd-buy-now-product span {
+    font-size: 13px;
+  }
+
+  .pd-buy-now-button {
+    min-width: 112px;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pd-buy-now-product strong {
+    max-width: 105px;
+  }
+
+  .pd-buy-now-button {
+    min-width: 100px;
+  }
+}

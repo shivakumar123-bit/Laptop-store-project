@@ -1,0 +1,127 @@
+
+/* LaptopHub - Checkout coupon section */
+
+.checkout-coupon-box {
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid #dce3f1;
+  border-radius: 12px;
+  background: #f8faff;
+}
+
+.checkout-coupon-box > label {
+  display: block;
+  margin-bottom: 9px;
+  color: #172d68;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.checkout-coupon-controls {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.checkout-coupon-controls input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #172d68;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+}
+
+.checkout-coupon-controls input:focus {
+  border-color: #3155d9;
+  box-shadow: 0 0 0 3px rgba(49, 85, 217, 0.12);
+}
+
+.checkout-coupon-controls input:disabled {
+  background: #eef2f8;
+  color: #52617d;
+}
+
+.checkout-coupon-controls button {
+  flex: 0 0 auto;
+  min-width: 82px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.checkout-coupon-controls button:hover {
+  transform: translateY(-1px);
+}
+
+.checkout-coupon-apply {
+  background: #3155d9;
+}
+
+.checkout-coupon-apply:hover {
+  background: #2445bd;
+}
+
+.checkout-coupon-controls .checkout-coupon-remove {
+  background: #64748b;
+}
+
+.checkout-coupon-controls .checkout-coupon-remove:hover {
+  background: #475569;
+}
+
+.checkout-coupon-message,
+.checkout-coupon-applied {
+  margin: 9px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.checkout-coupon-message.success,
+.checkout-coupon-applied {
+  color: #15803d;
+}
+
+.checkout-coupon-message.error {
+  color: #dc2626;
+}
+
+.checkout-coupon-message.info {
+  color: #475569;
+}
+
+.checkout-coupon-applied {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+@media (max-width: 420px) {
+  .checkout-coupon-box {
+    padding: 12px;
+  }
+
+  .checkout-coupon-controls {
+    flex-wrap: wrap;
+  }
+
+  .checkout-coupon-controls input {
+    flex-basis: 100%;
+  }
+
+  .checkout-coupon-controls button {
+    min-height: 40px;
+    flex: 1;
+  }
+}

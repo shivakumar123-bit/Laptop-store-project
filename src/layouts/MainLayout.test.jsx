@@ -1,110 +1,212 @@
 
-import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { render, screen, cleanup } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+
 import MainLayout from "./MainLayout";
 
-// Mock Navbar
+import Navbar from "../components/Navbar/Navbar";
+import Footer from "../components/Footer/Footer";
+import MobileBottomNav from "../components/MobileBottomNav/MobileBottomNav";
+
+// Mock layout components to test MainLayout independently.
 vi.mock("../components/Navbar/Navbar", () => ({
-  default: () => <nav data-testid="navbar">Navbar Component</nav>,
+  default: vi.fn(() => (
+    <header data-testid="navbar">Navbar Content</header>
+  )),
 }));
 
-// Mock Footer
 vi.mock("../components/Footer/Footer", () => ({
-  default: () => <footer data-testid="footer">Footer Component</footer>,
+  default: vi.fn(() => (
+    <footer data-testid="footer">Footer Content</footer>
+  )),
 }));
 
-describe("MainLayout Tests", () => {
-  function renderLayout() {
-    return render(
-      <MemoryRouter initialEntries={["/"]}>
-        <Routes>
-          <Route element={<MainLayout />}>
-            <Route
-              path="/"
-              element={<div data-testid="page-content">Home Page Content</div>}
-            />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    );
-  }
+vi.mock("../components/MobileBottomNav/MobileBottomNav", () => ({
+  default: vi.fn(() => (
+    <nav data-testid="mobile-bottom-nav">
+      Mobile Bottom Navigation
+    </nav>
+  )),
+}));
 
-  // 1
-  it("should render MainLayout successfully", () => {
-    const { container } = renderLayout();
-    expect(container).toBeInTheDocument();
+function TestPage() {
+  return <main data-testid="outlet-content">Outlet Page Content</main>;
+}
+
+function renderMainLayout(initialEntry = "/") {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="*" element={<TestPage />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+describe("MainLayout", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
-  // 2
-  it("should render Navbar component", () => {
-    renderLayout();
-    expect(screen.getByTestId("navbar")).toBeInTheDocument();
+  afterEach(() => {
+    cleanup();
   });
 
-  // 3
-  it("should render Footer component", () => {
-    renderLayout();
-    expect(screen.getByTestId("footer")).toBeInTheDocument();
+  describe("rendering", () => {
+    it("should render the MainLayout component", () => {
+      renderMainLayout();
+
+      expect(screen.getByTestId("navbar")).toBeInTheDocument();
+      expect(screen.getByTestId("footer")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("mobile-bottom-nav")
+      ).toBeInTheDocument();
+    });
+
+    it("should render the Navbar component", () => {
+      renderMainLayout();
+
+      expect(screen.getByTestId("navbar")).toHaveTextContent(
+        "Navbar Content"
+      );
+    });
+
+    it("should render the Footer component", () => {
+      renderMainLayout();
+
+      expect(screen.getByTestId("footer")).toHaveTextContent(
+        "Footer Content"
+      );
+    });
+
+    it("should render the MobileBottomNav component", () => {
+      renderMainLayout();
+
+      expect(
+        screen.getByTestId("mobile-bottom-nav")
+      ).toHaveTextContent("Mobile Bottom Navigation");
+    });
+
+    it("should render the Outlet content", () => {
+      renderMainLayout();
+
+      expect(screen.getByTestId("outlet-content")).toBeInTheDocument();
+      expect(screen.getByText("Outlet Page Content")).toBeInTheDocument();
+    });
   });
 
-  // 4
-  it("should render nested route content through Outlet", () => {
-    renderLayout();
-    expect(screen.getByTestId("page-content")).toBeInTheDocument();
+  describe("component order", () => {
+    it("should render Navbar before the Outlet content", () => {
+      const { container } = renderMainLayout();
+
+      const navbar = screen.getByTestId("navbar");
+      const outlet = screen.getByTestId("outlet-content");
+
+      expect(
+        navbar.compareDocumentPosition(outlet) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it("should render Outlet content before Footer", () => {
+      renderMainLayout();
+
+      const outlet = screen.getByTestId("outlet-content");
+      const footer = screen.getByTestId("footer");
+
+      expect(
+        outlet.compareDocumentPosition(footer) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it("should render Footer before MobileBottomNav", () => {
+      renderMainLayout();
+
+      const footer = screen.getByTestId("footer");
+      const mobileNav = screen.getByTestId("mobile-bottom-nav");
+
+      expect(
+        footer.compareDocumentPosition(mobileNav) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it("should maintain the complete layout order", () => {
+      const { container } = renderMainLayout();
+
+      const elements = [
+        screen.getByTestId("navbar"),
+        screen.getByTestId("outlet-content"),
+        screen.getByTestId("footer"),
+        screen.getByTestId("mobile-bottom-nav"),
+      ];
+
+      for (let index = 0; index < elements.length - 1; index += 1) {
+        expect(
+          elements[index].compareDocumentPosition(
+            elements[index + 1]
+          ) & Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+      }
+    });
   });
 
-  // 5
-  it("should display homepage content", () => {
-    renderLayout();
-    expect(screen.getByText("Home Page Content")).toBeInTheDocument();
+  describe("Outlet routing", () => {
+    it("should render the child route inside the layout", () => {
+      renderMainLayout("/products");
+
+      expect(screen.getByTestId("outlet-content")).toBeInTheDocument();
+    });
+
+    it("should keep shared layout components visible on child routes", () => {
+      renderMainLayout("/products");
+
+      expect(screen.getByTestId("navbar")).toBeInTheDocument();
+      expect(screen.getByTestId("footer")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("mobile-bottom-nav")
+      ).toBeInTheDocument();
+    });
+
+    it("should render the child route together with all shared components", () => {
+      renderMainLayout("/cart");
+
+      expect(screen.getByTestId("navbar")).toBeInTheDocument();
+      expect(screen.getByTestId("outlet-content")).toBeInTheDocument();
+      expect(screen.getByTestId("footer")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("mobile-bottom-nav")
+      ).toBeInTheDocument();
+    });
   });
 
-  // 6
-  it("should display Navbar before page content", () => {
-    renderLayout();
+  describe("component instances", () => {
+    it("should render Navbar exactly once", () => {
+      renderMainLayout();
 
-    const navbar = screen.getByTestId("navbar");
-    const content = screen.getByTestId("page-content");
+      expect(screen.getAllByTestId("navbar")).toHaveLength(1);
+      expect(Navbar).toHaveBeenCalledTimes(1);
+    });
 
-    expect(
-      navbar.compareDocumentPosition(content) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
-  });
+    it("should render Footer exactly once", () => {
+      renderMainLayout();
 
-  // 7
-  it("should display Footer after page content", () => {
-    renderLayout();
+      expect(screen.getAllByTestId("footer")).toHaveLength(1);
+      expect(Footer).toHaveBeenCalledTimes(1);
+    });
 
-    const content = screen.getByTestId("page-content");
-    const footer = screen.getByTestId("footer");
+    it("should render MobileBottomNav exactly once", () => {
+      renderMainLayout();
 
-    expect(
-      content.compareDocumentPosition(footer) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
-  });
+      expect(
+        screen.getAllByTestId("mobile-bottom-nav")
+      ).toHaveLength(1);
 
-  // 8
-  it("should render Navbar only once", () => {
-    renderLayout();
-    expect(screen.getAllByTestId("navbar")).toHaveLength(1);
-  });
-
-  // 9
-  it("should render Footer only once", () => {
-    renderLayout();
-    expect(screen.getAllByTestId("footer")).toHaveLength(1);
-  });
-
-  // 10
-  it("should render all three layout sections", () => {
-    renderLayout();
-
-    expect(screen.getByTestId("navbar")).toBeInTheDocument();
-    expect(screen.getByTestId("page-content")).toBeInTheDocument();
-    expect(screen.getByTestId("footer")).toBeInTheDocument();
+      expect(MobileBottomNav).toHaveBeenCalledTimes(1);
+    });
   });
 });

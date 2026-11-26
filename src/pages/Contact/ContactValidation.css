@@ -1,0 +1,142 @@
+
+/* LaptopHub - Contact Form Validation */
+
+.contact-field input.contact-input-invalid,
+.contact-field select.contact-input-invalid,
+.contact-field textarea.contact-input-invalid {
+  border-color: #dc3545 !important;
+  background-color: #fffafa;
+}
+
+.contact-field input.contact-input-invalid:focus,
+.contact-field select.contact-input-invalid:focus,
+.contact-field textarea.contact-input-invalid:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+  outline: none;
+}
+
+.contact-field-error {
+  display: block;
+  margin-top: 6px;
+  color: #dc3545;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.contact-field-hint {
+  display: block;
+  margin-top: 6px;
+  color: #788494;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.contact-count-limit {
+  color: #dc3545 !important;
+  font-weight: 700;
+}
+
+.contact-validation-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  margin-bottom: 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.contact-validation-alert i {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.contact-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.contact-form-actions .contact-submit-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.contact-submit-btn:disabled,
+.contact-reset-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.contact-submit-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: contactSpin 0.7s linear infinite;
+}
+
+.contact-reset-btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #d5ddeb;
+  border-radius: 8px;
+  background: #fff;
+  color: #3155d9;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.contact-reset-btn:hover:not(:disabled) {
+  border-color: #3155d9;
+  background: #f2f5ff;
+}
+
+.contact-field input:focus-visible,
+.contact-field select:focus-visible,
+.contact-field textarea:focus-visible,
+.contact-submit-btn:focus-visible,
+.contact-reset-btn:focus-visible {
+  outline: 3px solid rgba(49, 85, 217, 0.2);
+  outline-offset: 2px;
+}
+
+@keyframes contactSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 576px) {
+  .contact-form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .contact-form-actions .contact-submit-btn,
+  .contact-reset-btn {
+    width: 100%;
+  }
+
+  .contact-field-error {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-submit-spinner {
+    animation: none;
+  }
+}

@@ -1,12 +1,26 @@
+
 import "./Loader.css";
 
-function Loader() {
+function Loader({
+  message = "Loading laptops...",
+  fullPage = false,
+  size = "normal",
+}) {
   return (
-    <div className="loader-container">
-      <div className="spinner-border text-primary" role="status">
+    <div
+      className={`loader-container ${
+        fullPage ? "loader-full-page" : ""
+      } ${size === "small" ? "loader-small" : ""}`}
+    >
+      <div
+        className="spinner-border text-primary"
+        role="status"
+        aria-label={message}
+      >
         <span className="visually-hidden">Loading...</span>
       </div>
-      <p>Loading laptops...</p>
+
+      <p>{message}</p>
     </div>
   );
 }

@@ -1,0 +1,42 @@
+
+.register-container {
+  min-height: 720px;
+}
+
+.register-form-wrapper {
+  max-width: 410px;
+}
+
+.register-form-wrapper .auth-brand {
+  margin-bottom: 20px;
+}
+
+.register-form-wrapper .auth-subtitle {
+  margin-bottom: 20px;
+}
+
+.register-form-wrapper .auth-field {
+  margin-bottom: 15px;
+}
+
+.register-form-wrapper .auth-field input {
+  height: 44px;
+}
+
+.register-form-wrapper .auth-submit {
+  margin-top: 5px;
+}
+
+.register-form-wrapper .auth-switch {
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .register-container {
+    min-height: auto;
+  }
+
+  .register-form-wrapper {
+    max-width: 100%;
+  }
+}

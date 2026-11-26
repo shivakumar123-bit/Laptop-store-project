@@ -1,25 +1,133 @@
+/* =========================================================
+   LAPTOPHUB - GLOBAL RESPONSIVE STYLES
+   Desktop: 1200px and above
+   Tablet: 768px - 1199px
+   Mobile: below 768px
+========================================================= */
+
+/* =========================
+   GLOBAL THEME VARIABLES
+========================= */
+
 :root {
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
-  color: #19243a;
-  background: #ffffff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+
+  color: #19243a;
+  background: #ffffff;
+
+  --lh-primary: #3155d9;
+  --lh-primary-dark: #2444bd;
+  --lh-navy: #172d68;
+  --lh-text: #19243a;
+  --lh-muted: #6b7280;
+  --lh-border: #e5eaf2;
+  --lh-background: #f7f9fc;
+  --lh-white: #ffffff;
+  --lh-success: #198754;
+  --lh-danger: #dc3545;
+
+  --lh-container-width: 1180px;
+  --lh-page-gutter: 20px;
+
+  --lh-radius-sm: 6px;
+  --lh-radius-md: 10px;
+  --lh-radius-lg: 16px;
+
+  --lh-shadow-sm: 0 2px 10px rgba(16, 28, 58, 0.06);
+  --lh-shadow-md: 0 8px 24px rgba(16, 28, 58, 0.09);
+
+  --lh-transition: 0.2s ease;
 }
 
-* {
+/* =========================
+   RESET AND BOX SIZING
+========================= */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
+  min-width: 320px;
   scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  margin: 0;
+  width: 100%;
   min-width: 320px;
   min-height: 100vh;
+  margin: 0;
+
+  overflow-x: hidden;
+
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
-  background: #fff;
+  font-size: 15px;
+  line-height: 1.6;
+
+  color: var(--lh-text);
+  background: var(--lh-white);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* =========================
+   TYPOGRAPHY
+========================= */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: clamp(28px, 3.2vw, 42px);
+}
+
+h2 {
+  font-size: clamp(23px, 2.5vw, 32px);
+}
+
+h3 {
+  font-size: clamp(19px, 2vw, 24px);
+}
+
+p {
+  overflow-wrap: break-word;
+}
+
+small {
+  line-height: 1.5;
+}
+
+a {
+  color: var(--lh-primary);
+  text-decoration: none;
+  transition: color var(--lh-transition);
+}
+
+a:hover {
+  color: var(--lh-primary-dark);
 }
 
 button,
@@ -33,30 +141,450 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
   cursor: not-allowed;
 }
 
-img {
+button,
+input,
+select,
+textarea {
   max-width: 100%;
 }
 
-a {
-  transition: color 0.2s ease;
+textarea {
+  resize: vertical;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+figure {
+  max-width: 100%;
+  margin: 0;
+}
+
+ul,
+ol {
+  overflow-wrap: break-word;
+}
+
+/* =========================
+   ACCESSIBILITY
+========================= */
+
+:focus-visible {
+  outline: 3px solid rgba(49, 85, 217, 0.45);
+  outline-offset: 3px;
 }
 
 ::selection {
-  background: #155eef;
-  color: #fff;
+  color: #ffffff;
+  background: var(--lh-primary);
 }
+
+/* =========================
+   BOOTSTRAP CONTAINER
+========================= */
 
 .container {
-  width: min(1180px, calc(100% - 40px));
-  max-width: 1180px;
+  width: min(var(--lh-container-width), calc(100% - 40px));
+  max-width: var(--lh-container-width);
+  margin-right: auto;
+  margin-left: auto;
 }
 
-@media (max-width: 480px) {
-  .container {
+/* Prevent flex and grid children from forcing overflow */
+
+.row,
+[class*="col-"],
+.d-flex,
+.d-grid,
+.card,
+section,
+article,
+main {
+  min-width: 0;
+}
+
+/* =========================
+   RESPONSIVE IMAGE HELPERS
+========================= */
+
+.responsive-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.image-contain {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.image-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* =========================
+   RESPONSIVE PAGE HELPERS
+========================= */
+
+.page-container {
+  width: min(var(--lh-container-width), calc(100% - 40px));
+  max-width: var(--lh-container-width);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.page-section {
+  width: 100%;
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.section-heading {
+  margin-bottom: 24px;
+}
+
+.section-subtitle {
+  color: var(--lh-muted);
+  line-height: 1.7;
+}
+
+.responsive-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.responsive-flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* =========================
+   FORM ELEMENTS
+========================= */
+
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #929baa;
+  opacity: 1;
+}
+
+.form-control,
+.form-select {
+  min-height: 42px;
+  border-color: var(--lh-border);
+  border-radius: var(--lh-radius-sm);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--lh-primary);
+  box-shadow: 0 0 0 3px rgba(49, 85, 217, 0.12);
+}
+
+/* =========================
+   TABLE RESPONSIVENESS
+========================= */
+
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive table {
+  min-width: 600px;
+}
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd3e1 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #cbd3e1;
+  border-radius: 20px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #aab5c8;
+}
+
+/* =========================================================
+   DESKTOP RESPONSIVE STYLES
+   1200px and above
+========================================================= */
+
+@media (min-width: 1200px) {
+  :root {
+    --lh-page-gutter: 20px;
+  }
+
+  .container,
+  .page-container {
+    width: min(var(--lh-container-width), calc(100% - 40px));
+  }
+
+  .page-section {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+}
+
+/* =========================================================
+   TABLET RESPONSIVE STYLES
+   768px - 1199px
+========================================================= */
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  :root {
+    --lh-page-gutter: 24px;
+  }
+
+  body {
+    font-size: 14px;
+  }
+
+  .container,
+  .page-container {
+    width: calc(100% - 48px);
+    max-width: 100%;
+  }
+
+  .page-section {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .section-heading {
+    margin-bottom: 20px;
+  }
+
+  .responsive-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .responsive-flex {
+    gap: 14px;
+  }
+
+  /* Keep wide content scrollable instead of overflowing */
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+}
+
+/* =========================================================
+   MOBILE RESPONSIVE STYLES
+   Below 768px
+========================================================= */
+
+@media (max-width: 767px) {
+  :root {
+    --lh-page-gutter: 14px;
+  }
+
+  html {
+    scroll-padding-top: 80px;
+  }
+
+  body {
+    font-size: 14px;
+  }
+
+  .container,
+  .page-container {
     width: calc(100% - 28px);
+    max-width: 100%;
+  }
+
+  .page-section {
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+
+  .section-heading {
+    margin-bottom: 18px;
+  }
+
+  .section-subtitle {
+    font-size: 13px;
+  }
+
+  .responsive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .responsive-flex {
+    gap: 10px;
+  }
+
+  /* Prevent long text from expanding the page */
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  a,
+  span {
+    overflow-wrap: anywhere;
+  }
+
+  /* Better mobile form usability */
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .form-control,
+  .form-select {
+    min-height: 44px;
+  }
+
+  /* Keep wide tables inside their own scroll area */
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  /* Make large buttons easier to tap */
+
+  .btn {
+    min-height: 40px;
+  }
+
+  /* Prevent oversized page headings */
+
+  h1 {
+    font-size: clamp(25px, 7vw, 32px);
+  }
+
+  h2 {
+    font-size: clamp(21px, 5.5vw, 27px);
+  }
+
+  h3 {
+    font-size: clamp(18px, 4.5vw, 22px);
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE DEVICES
+   480px and below
+========================================================= */
+
+@media (max-width: 480px) {
+  .container,
+  .page-container {
+    width: calc(100% - 24px);
+  }
+
+  .page-section {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .responsive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .responsive-flex {
+    gap: 8px;
+  }
+
+  .section-heading {
+    margin-bottom: 15px;
+  }
+
+  .btn {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}
+
+/* =========================================================
+   EXTRA SMALL DEVICES
+   360px and below
+========================================================= */
+
+@media (max-width: 360px) {
+  .container,
+  .page-container {
+    width: calc(100% - 20px);
+  }
+
+  .responsive-grid {
+    gap: 8px;
+  }
+
+  body {
+    font-size: 13px;
+  }
+}
+
+/* =========================
+   REDUCED MOTION
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

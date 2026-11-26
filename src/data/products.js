@@ -1,148 +1,42 @@
-const products = [
-  {
-    id: 1,
-    name: "ASUS TUF Gaming F15",
-    brand: "ASUS",
-    category: "Gaming",
-    price: 74999,
-    oldPrice: 89999,
-    rating: 4.8,
-    reviews: 124,
-    badge: "Best Seller",
-    image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800",
-    specs: "Intel Core i7 | 16GB RAM | 512GB SSD",
-    trending: true,
-    featured: true,
-    flashSale: true,
+
+import defaultProducts from "./defaultProducts";
+
+export const PRODUCT_STORAGE_KEY = "laptophub_admin_products";
+export const initialProducts = defaultProducts;
+
+export function getProducts() {
+  try {
+    const savedProducts = localStorage.getItem(PRODUCT_STORAGE_KEY);
+
+    if (savedProducts) {
+      const parsedProducts = JSON.parse(savedProducts);
+
+      if (Array.isArray(parsedProducts)) {
+        return parsedProducts;
+      }
+    }
+  } catch (error) {
+    console.error("Could not load LaptopHub products:", error);
+  }
+
+  return initialProducts;
+}
+
+// Keep the default import compatible with existing components while
+// always reading the latest Admin catalogue from localStorage.
+const products = new Proxy(initialProducts, {
+  get(target, property) {
+    const currentProducts = getProducts();
+    const value = Reflect.get(currentProducts, property, currentProducts);
+
+    return typeof value === "function"
+      ? value.bind(currentProducts)
+      : value;
   },
-  {
-    id: 2,
-    name: "HP Pavilion 15",
-    brand: "HP",
-    category: "Student",
-    price: 59999,
-    oldPrice: 67999,
-    rating: 4.5,
-    reviews: 98,
-    badge: "Popular",
-    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800",
-    specs: "Intel Core i5 | 8GB RAM | 512GB SSD",
-    trending: true,
-    featured: true,
-    flashSale: false,
+
+  has(_target, property) {
+    return property in getProducts();
   },
-  {
-    id: 3,
-    name: "Lenovo LOQ Gaming",
-    brand: "Lenovo",
-    category: "Gaming",
-    price: 69999,
-    oldPrice: 79999,
-    rating: 4.7,
-    reviews: 86,
-    badge: "Trending",
-    image: "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800",
-    specs: "AMD Ryzen 7 | 16GB RAM | 1TB SSD",
-    trending: true,
-    featured: true,
-    flashSale: true,
-  },
-  {
-    id: 4,
-    name: "Acer Aspire 5",
-    brand: "Acer",
-    category: "Student",
-    price: 49999,
-    oldPrice: 55999,
-    rating: 4.3,
-    reviews: 72,
-    badge: "Great Value",
-    image: "https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=800",
-    specs: "Intel Core i5 | 8GB RAM | 512GB SSD",
-    trending: false,
-    featured: true,
-    flashSale: false,
-  },
-  {
-    id: 5,
-    name: "Dell Inspiron 15",
-    brand: "Dell",
-    category: "Business",
-    price: 62999,
-    oldPrice: 72999,
-    rating: 4.6,
-    reviews: 110,
-    badge: "Recommended",
-    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800",
-    specs: "Intel Core i5 | 16GB RAM | 512GB SSD",
-    trending: true,
-    featured: false,
-    flashSale: false,
-  },
-  {
-    id: 6,
-    name: "Apple MacBook Air",
-    brand: "Apple",
-    category: "MacBook",
-    price: 99999,
-    oldPrice: 109999,
-    rating: 4.9,
-    reviews: 145,
-    badge: "Premium",
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800",
-    specs: "Apple M-series | 16GB RAM | 512GB SSD",
-    trending: true,
-    featured: true,
-    flashSale: false,
-  },
-  {
-    id: 7,
-    name: "HP Victus Gaming",
-    brand: "HP",
-    category: "Gaming",
-    price: 79999,
-    oldPrice: 89999,
-    rating: 4.6,
-    reviews: 91,
-    badge: "Hot Deal",
-    image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800",
-    specs: "Intel Core i7 | 16GB RAM | 1TB SSD",
-    trending: false,
-    featured: false,
-    flashSale: true,
-  },
-  {
-    id: 8,
-    name: "Dell Vostro 14",
-    brand: "Dell",
-    category: "Business",
-    price: 54999,
-    oldPrice: 61999,
-    rating: 4.4,
-    reviews: 65,
-    badge: "Value Pick",
-    image: "https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=800",
-    specs: "Intel Core i5 | 8GB RAM | 512GB SSD",
-    trending: false,
-    featured: false,
-    flashSale: false,
-  },
-  {
-    id: 9,
-    name: "MacBook Pro 14",
-    brand: "Apple",
-    category: "MacBook",
-    price: 149999,
-    oldPrice: 159999,
-    rating: 4.9,
-    reviews: 178,
-    badge: "Premium",
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800",
-    specs: "Apple M-series | 16GB RAM | 512GB SSD",
-    trending: false,
-    featured: false,
-    flashSale: false,
-  },
-];
+});
 
 export default products;

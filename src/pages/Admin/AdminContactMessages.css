@@ -1,0 +1,408 @@
+
+.admin-contact-messages {
+  min-width: 0;
+}
+
+.acm-refresh-btn,
+.acm-message-controls button,
+.acm-delete-btn {
+  border: 1px solid #dce3f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #263b70;
+  padding: 9px 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.acm-refresh-btn {
+  white-space: nowrap;
+}
+
+.acm-notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  margin: 16px 0;
+  border-radius: 9px;
+  background: #edf5ff;
+  color: #24458d;
+}
+
+.acm-notice button,
+.acm-close-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.acm-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+
+.acm-stats article {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px;
+  border: 1px solid #e6eaf2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.acm-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #eef2ff;
+  color: #3155d9;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.acm-stat-icon.new {
+  background: #fff3e6;
+  color: #d97706;
+}
+
+.acm-stat-icon.read {
+  background: #eaf2ff;
+  color: #2563eb;
+}
+
+.acm-stat-icon.resolved {
+  background: #e8f8ef;
+  color: #16834a;
+}
+
+.acm-stats small,
+.acm-detail-heading small {
+  display: block;
+  color: #74809a;
+  font-size: 12px;
+}
+
+.acm-stats strong {
+  display: block;
+  margin-top: 3px;
+  color: #172d68;
+  font-size: 23px;
+}
+
+.acm-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.acm-toolbar input,
+.acm-toolbar select,
+.acm-detail-actions select {
+  min-height: 43px;
+  border: 1px solid #dce2ed;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: #fff;
+  color: #24345c;
+}
+
+.acm-toolbar input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.acm-toolbar select {
+  min-width: 160px;
+}
+
+.acm-toolbar > span {
+  color: #73809a;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.acm-detail {
+  margin: 20px 0;
+  padding: 21px;
+  border: 1px solid #dce5f5;
+  border-radius: 13px;
+  background: #f8faff;
+}
+
+.acm-detail-heading,
+.acm-message-topline,
+.acm-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.acm-detail-heading h3 {
+  margin: 5px 0 0;
+  color: #172d68;
+  font-size: 20px;
+}
+
+.acm-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 17px 0;
+  color: #5c6882;
+  font-size: 13px;
+}
+
+.acm-detail-meta a {
+  color: #3155d9;
+  text-decoration: none;
+}
+
+.acm-message-body {
+  padding: 17px;
+  border: 1px solid #e5eaf3;
+  border-radius: 9px;
+  background: #fff;
+  color: #35415d;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.acm-detail-actions {
+  margin-top: 16px;
+}
+
+.acm-detail-actions label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #53617e;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.acm-delete-btn,
+.acm-icon-delete {
+  color: #c33c45 !important;
+  border-color: #f1d4d6 !important;
+}
+
+.acm-list {
+  display: grid;
+  gap: 11px;
+}
+
+.acm-message-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px 16px;
+  border: 1px solid #e7ebf2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.acm-message-card.new {
+  border-left: 4px solid #e99b35;
+}
+
+.acm-message-card.read {
+  border-left: 4px solid #4b83dc;
+}
+
+.acm-message-card.resolved {
+  border-left: 4px solid #35a36b;
+}
+
+.acm-message-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 13px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.acm-message-avatar {
+  display: grid;
+  flex: 0 0 42px;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #edf1ff;
+  color: #3155d9;
+  font-weight: 800;
+}
+
+.acm-message-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.acm-message-topline strong {
+  color: #20345f;
+  font-size: 14px;
+}
+
+.acm-message-topline small,
+.acm-message-email {
+  color: #8791a6;
+  font-size: 12px;
+}
+
+.acm-message-subject {
+  color: #354363;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.acm-message-preview {
+  max-width: 720px;
+  overflow: hidden;
+  color: #7b8498;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acm-message-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acm-message-controls button {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.acm-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.acm-status.new {
+  background: #fff3e2;
+  color: #a65d00;
+}
+
+.acm-status.read {
+  background: #eaf2ff;
+  color: #245bb5;
+}
+
+.acm-status.resolved {
+  background: #e8f8ef;
+  color: #187849;
+}
+
+.acm-empty {
+  padding: 48px 18px;
+  border: 1px dashed #d8dfeb;
+  border-radius: 12px;
+  text-align: center;
+  color: #7b879d;
+}
+
+.acm-empty > span {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #3155d9;
+  font-size: 23px;
+}
+
+.acm-empty h3 {
+  margin: 13px 0 6px;
+  color: #25375f;
+  font-size: 17px;
+}
+
+.acm-empty p,
+.acm-footnote {
+  margin: 0;
+  color: #8992a5;
+  font-size: 12px;
+}
+
+.acm-footnote {
+  margin-top: 17px;
+}
+
+@media (max-width: 850px) {
+  .acm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .acm-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .acm-toolbar input {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .acm-stats {
+    gap: 9px;
+  }
+
+  .acm-stats article {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .acm-stat-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .acm-message-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .acm-message-controls {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .acm-message-topline {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .acm-detail-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .acm-detail-meta {
+    flex-direction: column;
+    gap: 7px;
+  }
+}

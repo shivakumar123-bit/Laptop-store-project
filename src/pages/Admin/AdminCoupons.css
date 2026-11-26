@@ -1,0 +1,284 @@
+.acp-page {
+  color: #172d68;
+}
+
+.acp-new-btn,
+.acp-save {
+  border: 0;
+  border-radius: 7px;
+  background: #3155d9;
+  color: #fff;
+  padding: 10px 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.acp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.acp-stats article {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid #e7ebf4;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.acp-stats small {
+  font-size: 12px;
+  color: #7b8499;
+}
+
+.acp-stats strong {
+  font-size: 21px;
+}
+
+.acp-notice {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  margin: 12px 0;
+  background: #effcf4;
+  color: #167342;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.acp-notice button {
+  border: 0;
+  background: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.acp-form {
+  padding: 19px;
+  margin: 18px 0 24px;
+  border: 1px solid #e4e9f4;
+  border-radius: 11px;
+  background: #fafbff;
+}
+
+.acp-form-title,
+.acp-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.acp-form-title h3,
+.acp-list-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.acp-form-title button {
+  border: 0;
+  background: none;
+  color: #3155d9;
+  cursor: pointer;
+}
+
+.acp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.acp-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #526079;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.acp-form-grid input,
+.acp-form-grid select,
+.acp-toolbar input,
+.acp-toolbar select {
+  width: 100%;
+  min-height: 39px;
+  padding: 8px 10px;
+  border: 1px solid #dce2ef;
+  border-radius: 7px;
+  background: #fff;
+  color: #263653;
+  font: inherit;
+  font-size: 13px;
+}
+
+.acp-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.acp-cancel {
+  padding: 9px 14px;
+  border: 1px solid #dce2ef;
+  border-radius: 7px;
+  background: #fff;
+  color: #526079;
+  cursor: pointer;
+}
+
+.acp-list-heading {
+  margin-top: 22px;
+  margin-bottom: 10px;
+}
+
+.acp-list-heading p {
+  margin: 5px 0 0;
+  color: #8790a3;
+  font-size: 12px;
+}
+
+.acp-toolbar {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.acp-toolbar input {
+  flex: 1;
+}
+
+.acp-toolbar select {
+  width: 170px;
+}
+
+.acp-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e9edf5;
+  border-radius: 9px;
+}
+
+.acp-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+}
+
+.acp-table th,
+.acp-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f6;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.acp-table th {
+  background: #f5f7fc;
+  color: #63708a;
+  white-space: nowrap;
+}
+
+.acp-code {
+  letter-spacing: 0.4px;
+  color: #3155d9;
+}
+
+.acp-status {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.acp-status.active {
+  background: #eaf8f0;
+  color: #16834a;
+}
+
+.acp-status.inactive {
+  background: #f0f2f6;
+  color: #737d90;
+}
+
+.acp-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.acp-actions button {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: #edf1ff;
+  color: #3155d9;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.acp-actions .acp-toggle {
+  background: #fff5df;
+  color: #9a6716;
+}
+
+.acp-actions .acp-delete {
+  background: #fff0f0;
+  color: #c73535;
+}
+
+.acp-empty {
+  text-align: center;
+  padding: 26px !important;
+  color: #8790a3;
+}
+
+.acp-note {
+  margin-top: 14px;
+  color: #929bad;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 850px) {
+  .acp-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .acp-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .acp-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .acp-toolbar {
+    flex-direction: column;
+  }
+
+  .acp-toolbar select {
+    width: 100%;
+  }
+
+  .acp-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .acp-page .admin-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
